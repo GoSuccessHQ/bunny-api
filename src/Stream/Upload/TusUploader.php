@@ -268,11 +268,16 @@ final class TusUploader
                     // Find out what arrived of the failed request.
                     $offset = $this->offset($session);
 
-                    if ($offset > $progressAtFailure) {
-                        $attempt = 0;
-                    }
-
+                    $progressed = $offset > $progressAtFailure;
                     $progressAtFailure = null;
+
+                    if ($progressed) {
+                        $attempt = 0;
+
+                        if ($onProgress !== null) {
+                            $onProgress($offset, $session->size);
+                        }
+                    }
 
                     continue;
                 }

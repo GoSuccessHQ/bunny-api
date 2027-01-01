@@ -91,6 +91,27 @@ final class TusUploaderTest extends TestCase
         self::assertSame('https://video.bunnycdn.com/tusupload/xyz', $uploader->create('v-1', 10, 'video/mp4', 'Clip')->url);
     }
 
+    public function testReportsProgressConfirmedAfterALostResponse(): void
+    {
+        $http = new MockHttpClient(
+            self::created(self::UPLOAD_URL),
+            self::accepted(4),
+            new TransportException('Connection reset'),
+            self::offset(4),
+            new TransportException('Connection reset'),
+            self::offset(8),
+        );
+        $progress = [];
+
+        $session = $this->uploader($http, clock: new FakeClock())->upload('v-1', 'abcdefgh', 'video/mp4', 'Clip', onProgress: static function (int $sent, int $total) use (&$progress): void {
+            $progress[] = [$sent, $total];
+        });
+
+        self::assertTrue($session->isComplete());
+        // Nothing arrived of the first failed attempt, but all of the second one.
+        self::assertSame([[4, 8], [8, 8]], $progress);
+    }
+
     public function testCatchesUpWithTheServerAfterAConnectionFailure(): void
     {
         $clock = new FakeClock();
