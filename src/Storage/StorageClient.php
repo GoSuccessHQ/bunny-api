@@ -7,6 +7,7 @@ namespace GoSuccess\Bunny\Storage;
 use GoSuccess\Bunny\ClientOptions;
 use GoSuccess\Bunny\Exception\NotFoundException;
 use GoSuccess\Bunny\Exception\SerializationException;
+use GoSuccess\Bunny\Exception\TransportException;
 use GoSuccess\Bunny\Http\Connection;
 use GoSuccess\Bunny\Http\CurlHttpClient;
 use GoSuccess\Bunny\Http\HttpClient;
@@ -272,7 +273,7 @@ final class StorageClient
     /**
      * Compute the upper-case hex SHA-256 checksum without consuming the content.
      *
-     * @return array{string|Stream, string}
+     * @return array{string|Stream, string} The contents to send, limited to the bytes the checksum covers.
      */
     private static function checksum(string|Stream $contents): array
     {
@@ -280,18 +281,53 @@ final class StorageClient
             return [$contents, strtoupper(hash('sha256', $contents))];
         }
 
-        if (!$contents->isSeekable || $contents->position() === null) {
-            $buffer = Stream::temporary();
-            stream_copy_to_stream($contents->resource, $buffer->resource);
-            rewind($buffer->resource);
-            $contents = new Stream($buffer->resource);
+        $start = $contents->position();
+
+        if (!$contents->isSeekable || $start === null) {
+            $contents = self::buffer($contents);
+            $start = 0;
         }
 
-        $start = $contents->position() ?? 0;
         $context = hash_init('sha256');
-        hash_update_stream($context, $contents->resource);
+        $hashed = hash_update_stream($context, $contents->resource, self::limit($contents) ?? -1);
+        self::assertComplete($contents, $hashed);
         fseek($contents->resource, $start);
 
-        return [$contents, strtoupper(hash_final($context))];
+        return [new Stream($contents->resource, $hashed), strtoupper(hash_final($context))];
+    }
+
+    /**
+     * Copy a stream that cannot be read twice into a temporary one.
+     */
+    private static function buffer(Stream $contents): Stream
+    {
+        $buffer = Stream::temporary();
+        $copied = (int) stream_copy_to_stream($contents->resource, $buffer->resource, self::limit($contents));
+        self::assertComplete($contents, $copied);
+        rewind($buffer->resource);
+
+        return $buffer;
+    }
+
+    /**
+     * The number of bytes to read at most, or null for everything. A size taken
+     * from the file is no limit: a filtered stream may deliver more than that.
+     */
+    private static function limit(Stream $contents): ?int
+    {
+        return $contents->size === new Stream($contents->resource)->size ? null : $contents->size;
+    }
+
+    /**
+     * Refuse a source that delivered less than it should; going on would store a
+     * truncated file with a valid checksum.
+     */
+    private static function assertComplete(Stream $contents, int $read): void
+    {
+        $size = $contents->size;
+
+        if ($size !== null && $read < $size) {
+            throw new TransportException("The stream to upload ended early: {$read} of {$size} bytes read.");
+        }
     }
 }
