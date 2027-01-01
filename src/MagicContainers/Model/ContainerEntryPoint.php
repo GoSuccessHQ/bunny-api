@@ -61,11 +61,11 @@ final readonly class ContainerEntryPoint implements RequestModel, ResponseModel
     public static function fromArray(array $data): static
     {
         return new self(
-            command: Cast::string($data['command'] ?? null) ?? Undefined::Value,
-            commandArray: Cast::listOf($data['commandArray'] ?? null, Cast::string(...)) ?: Undefined::Value,
-            arguments: Cast::string($data['arguments'] ?? null) ?? Undefined::Value,
-            argumentsArray: Cast::listOf($data['argumentsArray'] ?? null, Cast::string(...)) ?: Undefined::Value,
-            workingDirectory: Cast::string($data['workingDirectory'] ?? null) ?? Undefined::Value,
+            command: Cast::provided($data, 'command', Cast::string($data['command'] ?? null)),
+            commandArray: Cast::providedCollection($data, 'commandArray', Cast::listOf($data['commandArray'] ?? null, Cast::string(...))),
+            arguments: Cast::provided($data, 'arguments', Cast::string($data['arguments'] ?? null)),
+            argumentsArray: Cast::providedCollection($data, 'argumentsArray', Cast::listOf($data['argumentsArray'] ?? null, Cast::string(...))),
+            workingDirectory: Cast::provided($data, 'workingDirectory', Cast::string($data['workingDirectory'] ?? null)),
         );
     }
 

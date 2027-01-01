@@ -55,10 +55,10 @@ final readonly class DeployConfiguration implements RequestModel, ResponseModel
     public static function fromArray(array $data): static
     {
         return new self(
-            branch: Cast::string($data['Branch'] ?? null) ?? Undefined::Value,
-            installCommand: Cast::string($data['InstallCommand'] ?? null) ?? Undefined::Value,
-            buildCommand: Cast::string($data['BuildCommand'] ?? null) ?? Undefined::Value,
-            entryFile: Cast::string($data['EntryFile'] ?? null) ?? Undefined::Value,
+            branch: Cast::provided($data, 'Branch', Cast::string($data['Branch'] ?? null)),
+            installCommand: Cast::provided($data, 'InstallCommand', Cast::string($data['InstallCommand'] ?? null)),
+            buildCommand: Cast::provided($data, 'BuildCommand', Cast::string($data['BuildCommand'] ?? null)),
+            entryFile: Cast::provided($data, 'EntryFile', Cast::string($data['EntryFile'] ?? null)),
             createWorkflow: Cast::bool($data['CreateWorkflow'] ?? null) ?? Undefined::Value,
         );
     }

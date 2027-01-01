@@ -49,8 +49,8 @@ final readonly class ContainerPortMappingRequest implements RequestModel, Respon
     {
         return new self(
             containerPort: Cast::int($data['containerPort'] ?? null) ?? Undefined::Value,
-            exposedPort: Cast::int($data['exposedPort'] ?? null) ?? Undefined::Value,
-            protocols: Cast::listOf($data['protocols'] ?? null, static fn(mixed $value): ?Protocol => Cast::stringEnum(Protocol::class, $value)) ?: Undefined::Value,
+            exposedPort: Cast::provided($data, 'exposedPort', Cast::int($data['exposedPort'] ?? null)),
+            protocols: Cast::providedCollection($data, 'protocols', Cast::listOf($data['protocols'] ?? null, static fn(mixed $value): ?Protocol => Cast::stringEnum(Protocol::class, $value))),
         );
     }
 

@@ -90,9 +90,9 @@ final readonly class EdgeRuleAction implements RequestModel, ResponseModel
     {
         return new self(
             actionType: Cast::intEnum(EdgeRuleActionType::class, $data['ActionType'] ?? null) ?? Undefined::Value,
-            actionParameter1: Cast::string($data['ActionParameter1'] ?? null) ?? Undefined::Value,
-            actionParameter2: Cast::string($data['ActionParameter2'] ?? null) ?? Undefined::Value,
-            actionParameter3: Cast::string($data['ActionParameter3'] ?? null) ?? Undefined::Value,
+            actionParameter1: Cast::provided($data, 'ActionParameter1', Cast::string($data['ActionParameter1'] ?? null)),
+            actionParameter2: Cast::provided($data, 'ActionParameter2', Cast::string($data['ActionParameter2'] ?? null)),
+            actionParameter3: Cast::provided($data, 'ActionParameter3', Cast::string($data['ActionParameter3'] ?? null)),
         );
     }
 

@@ -47,8 +47,8 @@ final readonly class SourceCodeIntegration implements RequestModel, ResponseMode
     {
         return new self(
             integrationId: Cast::int($data['IntegrationId'] ?? null) ?? Undefined::Value,
-            repositorySettings: Cast::model(SourceCodeRepositorySettings::class, $data['RepositorySettings'] ?? null) ?? Undefined::Value,
-            deployConfiguration: Cast::model(DeployConfiguration::class, $data['DeployConfiguration'] ?? null) ?? Undefined::Value,
+            repositorySettings: Cast::provided($data, 'RepositorySettings', Cast::model(SourceCodeRepositorySettings::class, $data['RepositorySettings'] ?? null)),
+            deployConfiguration: Cast::provided($data, 'DeployConfiguration', Cast::model(DeployConfiguration::class, $data['DeployConfiguration'] ?? null)),
         );
     }
 

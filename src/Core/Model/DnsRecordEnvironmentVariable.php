@@ -40,8 +40,8 @@ final readonly class DnsRecordEnvironmentVariable implements RequestModel, Respo
     public static function fromArray(array $data): static
     {
         return new self(
-            name: Cast::string($data['Name'] ?? null) ?? Undefined::Value,
-            value: Cast::string($data['Value'] ?? null) ?? Undefined::Value,
+            name: Cast::provided($data, 'Name', Cast::string($data['Name'] ?? null)),
+            value: Cast::provided($data, 'Value', Cast::string($data['Value'] ?? null)),
         );
     }
 

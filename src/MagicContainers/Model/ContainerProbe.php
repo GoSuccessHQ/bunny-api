@@ -71,11 +71,11 @@ final readonly class ContainerProbe implements RequestModel, ResponseModel
     public static function fromArray(array $data): static
     {
         return new self(
-            initialDelaySeconds: Cast::int($data['initialDelaySeconds'] ?? null) ?? Undefined::Value,
-            periodSeconds: Cast::int($data['periodSeconds'] ?? null) ?? Undefined::Value,
-            timeoutSeconds: Cast::int($data['timeoutSeconds'] ?? null) ?? Undefined::Value,
-            failureThreshold: Cast::int($data['failureThreshold'] ?? null) ?? Undefined::Value,
-            successThreshold: Cast::int($data['successThreshold'] ?? null) ?? Undefined::Value,
+            initialDelaySeconds: Cast::provided($data, 'initialDelaySeconds', Cast::int($data['initialDelaySeconds'] ?? null)),
+            periodSeconds: Cast::provided($data, 'periodSeconds', Cast::int($data['periodSeconds'] ?? null)),
+            timeoutSeconds: Cast::provided($data, 'timeoutSeconds', Cast::int($data['timeoutSeconds'] ?? null)),
+            failureThreshold: Cast::provided($data, 'failureThreshold', Cast::int($data['failureThreshold'] ?? null)),
+            successThreshold: Cast::provided($data, 'successThreshold', Cast::int($data['successThreshold'] ?? null)),
             httpGet: Cast::model(HttpGetProbe::class, $data['httpGet'] ?? null) ?? Undefined::Value,
             tcpSocket: Cast::model(TcpSocketProbe::class, $data['tcpSocket'] ?? null) ?? Undefined::Value,
             grpc: Cast::model(GrpcProbe::class, $data['grpc'] ?? null) ?? Undefined::Value,

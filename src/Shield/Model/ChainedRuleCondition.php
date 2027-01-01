@@ -76,11 +76,11 @@ final readonly class ChainedRuleCondition implements RequestModel, ResponseModel
     public static function fromArray(array $data): static
     {
         return new self(
-            variableTypes: Cast::mapOf($data['variableTypes'] ?? null, Cast::string(...)) ?: Undefined::Value,
+            variableTypes: Cast::providedCollection($data, 'variableTypes', Cast::mapOf($data['variableTypes'] ?? null, Cast::string(...))),
             operatorType: Cast::intEnum(WafRuleOperatorType::class, $data['operatorType'] ?? null) ?? Undefined::Value,
-            value: Cast::string($data['value'] ?? null) ?? Undefined::Value,
-            isNegated: Cast::bool($data['isNegated'] ?? null) ?? Undefined::Value,
-            isRegexVariable: Cast::bool($data['isRegexVariable'] ?? null) ?? Undefined::Value,
+            value: Cast::provided($data, 'value', Cast::string($data['value'] ?? null)),
+            isNegated: Cast::provided($data, 'isNegated', Cast::bool($data['isNegated'] ?? null)),
+            isRegexVariable: Cast::provided($data, 'isRegexVariable', Cast::bool($data['isRegexVariable'] ?? null)),
         );
     }
 

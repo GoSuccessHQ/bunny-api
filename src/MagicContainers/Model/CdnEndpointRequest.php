@@ -56,8 +56,8 @@ final readonly class CdnEndpointRequest implements RequestModel, ResponseModel
         return new self(
             isSslEnabled: Cast::bool($data['isSslEnabled'] ?? null) ?? Undefined::Value,
             stickySessions: Cast::model(StickySessionSettings::class, $data['stickySessions'] ?? null) ?? Undefined::Value,
-            pullZoneId: Cast::int($data['pullZoneId'] ?? null) ?? Undefined::Value,
-            portMappings: Cast::modelList(ContainerPortMappingRequest::class, $data['portMappings'] ?? null) ?: Undefined::Value,
+            pullZoneId: Cast::provided($data, 'pullZoneId', Cast::int($data['pullZoneId'] ?? null)),
+            portMappings: Cast::providedCollection($data, 'portMappings', Cast::modelList(ContainerPortMappingRequest::class, $data['portMappings'] ?? null)),
         );
     }
 

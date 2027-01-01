@@ -150,9 +150,12 @@ final class ModelWriter
             }
 
             $read = $this->readExpression($property, $model, $file, raw: true);
-            $arguments .= $property->type->isCollection()
-                ? "            {$name}: {$read} ?: {$undefined}::Value,\n"
-                : "            {$name}: {$read} ?? {$undefined}::Value,\n";
+            $cast = $file->alias(self::CAST);
+            $arguments .= match (true) {
+                $property->type->isCollection() => "            {$name}: {$cast}::providedCollection(\$data, '{$key}', {$read}),\n",
+                $this->writeNullable($property) || $property->type->kind === PhpType::MIXED => "            {$name}: {$cast}::provided(\$data, '{$key}', {$read}),\n",
+                default => "            {$name}: {$read} ?? {$undefined}::Value,\n",
+            };
         }
 
         $constructorDoc = $paramDocs === [] ? '' : Doc::block([$paramDocs], '    ');

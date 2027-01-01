@@ -53,9 +53,9 @@ final readonly class EndpointRequest implements RequestModel, ResponseModel
     {
         return new self(
             displayName: Cast::string($data['displayName'] ?? null) ?? Undefined::Value,
-            cdn: Cast::model(CdnEndpointRequest::class, $data['cdn'] ?? null) ?? Undefined::Value,
-            anycast: Cast::model(AnycastEndpointRequest::class, $data['anycast'] ?? null) ?? Undefined::Value,
-            internalIp: Cast::model(InternalIpEndpointRequest::class, $data['internalIp'] ?? null) ?? Undefined::Value,
+            cdn: Cast::provided($data, 'cdn', Cast::model(CdnEndpointRequest::class, $data['cdn'] ?? null)),
+            anycast: Cast::provided($data, 'anycast', Cast::model(AnycastEndpointRequest::class, $data['anycast'] ?? null)),
+            internalIp: Cast::provided($data, 'internalIp', Cast::model(InternalIpEndpointRequest::class, $data['internalIp'] ?? null)),
         );
     }
 

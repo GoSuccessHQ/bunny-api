@@ -40,8 +40,8 @@ final readonly class ZoneWafEngineSetting implements RequestModel, ResponseModel
     public static function fromArray(array $data): static
     {
         return new self(
-            name: Cast::string($data['name'] ?? null) ?? Undefined::Value,
-            valueEncoded: Cast::string($data['valueEncoded'] ?? null) ?? Undefined::Value,
+            name: Cast::provided($data, 'name', Cast::string($data['name'] ?? null)),
+            valueEncoded: Cast::provided($data, 'valueEncoded', Cast::string($data['valueEncoded'] ?? null)),
         );
     }
 

@@ -110,15 +110,15 @@ final readonly class EdgeRule implements RequestModel, ResponseModel
     public static function fromArray(array $data): static
     {
         return new self(
-            guid: Cast::string($data['Guid'] ?? null) ?? Undefined::Value,
+            guid: Cast::provided($data, 'Guid', Cast::string($data['Guid'] ?? null)),
             actionType: Cast::intEnum(EdgeRuleActionType::class, $data['ActionType'] ?? null) ?? Undefined::Value,
-            actionParameter1: Cast::string($data['ActionParameter1'] ?? null) ?? Undefined::Value,
-            actionParameter2: Cast::string($data['ActionParameter2'] ?? null) ?? Undefined::Value,
-            actionParameter3: Cast::string($data['ActionParameter3'] ?? null) ?? Undefined::Value,
-            triggers: Cast::modelList(EdgeRuleTrigger::class, $data['Triggers'] ?? null) ?: Undefined::Value,
-            extraActions: Cast::modelList(EdgeRuleAction::class, $data['ExtraActions'] ?? null) ?: Undefined::Value,
+            actionParameter1: Cast::provided($data, 'ActionParameter1', Cast::string($data['ActionParameter1'] ?? null)),
+            actionParameter2: Cast::provided($data, 'ActionParameter2', Cast::string($data['ActionParameter2'] ?? null)),
+            actionParameter3: Cast::provided($data, 'ActionParameter3', Cast::string($data['ActionParameter3'] ?? null)),
+            triggers: Cast::providedCollection($data, 'Triggers', Cast::modelList(EdgeRuleTrigger::class, $data['Triggers'] ?? null)),
+            extraActions: Cast::providedCollection($data, 'ExtraActions', Cast::modelList(EdgeRuleAction::class, $data['ExtraActions'] ?? null)),
             triggerMatchingType: Cast::intEnum(TriggerMatchingType::class, $data['TriggerMatchingType'] ?? null) ?? Undefined::Value,
-            description: Cast::string($data['Description'] ?? null) ?? Undefined::Value,
+            description: Cast::provided($data, 'Description', Cast::string($data['Description'] ?? null)),
             enabled: Cast::bool($data['Enabled'] ?? null) ?? Undefined::Value,
             orderIndex: Cast::int($data['OrderIndex'] ?? null) ?? Undefined::Value,
             readOnly: Cast::bool($data['ReadOnly'] ?? null) ?? Undefined::Value,

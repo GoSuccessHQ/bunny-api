@@ -560,6 +560,9 @@ use GoSuccess\Bunny\Model\Undefined;
 new DnsZoneUpdate(soaEmail: $changeEmail ? 'hostmaster@example.com' : Undefined::Value);
 ```
 
+A model that the API returns and also accepts, such as an edge rule, keeps what
+was read: sent back unchanged, it includes empty lists and `null` values.
+
 ## Pagination
 
 List endpoints come in pairs: `list()` returns one `Page`, `all()` returns a lazy

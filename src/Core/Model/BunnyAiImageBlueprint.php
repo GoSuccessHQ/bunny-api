@@ -43,8 +43,8 @@ final readonly class BunnyAiImageBlueprint implements RequestModel, ResponseMode
     public static function fromArray(array $data): static
     {
         return new self(
-            name: Cast::string($data['Name'] ?? null) ?? Undefined::Value,
-            properties: Cast::mapOf($data['Properties'] ?? null, Cast::string(...)) ?: Undefined::Value,
+            name: Cast::provided($data, 'Name', Cast::string($data['Name'] ?? null)),
+            properties: Cast::providedCollection($data, 'Properties', Cast::mapOf($data['Properties'] ?? null, Cast::string(...))),
         );
     }
 
