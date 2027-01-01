@@ -266,7 +266,10 @@ final class DocsGenerator
             }
 
             if ($typeName === 'GoSuccess\\Bunny\\Http\\Stream') {
-                return ["Stream::fromFile('path/to/file')", $typeName];
+                // The stream is written to rather than read.
+                $mode = \in_array($name, ['target', 'sink'], true) ? ", 'wb'" : '';
+
+                return ["Stream::fromFile('path/to/file'{$mode})", $typeName];
             }
 
             return ['new ' . $this->short($typeName) . '(/* ... */)', $typeName];
