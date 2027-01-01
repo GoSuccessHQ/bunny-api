@@ -131,6 +131,31 @@ final class CurlHttpClientTest extends TestCase
         self::assertSame(7, ftell($stream->resource));
     }
 
+    public function testUploadsASourceOfUnknownSize(): void
+    {
+        $pair = stream_socket_pair(\STREAM_PF_UNIX, \STREAM_SOCK_STREAM, \STREAM_IPPROTO_IP);
+        self::assertIsArray($pair);
+        fwrite($pair[1], 'complete');
+        fclose($pair[1]);
+
+        $echo = $this->decode($this->send(new Request(Method::Put, $this->uri('/echo'), body: new Stream($pair[0]))));
+
+        self::assertSame('complete', $echo['body']);
+    }
+
+    public function testAStalledSourceFailsInsteadOfEndingTheUpload(): void
+    {
+        $pair = stream_socket_pair(\STREAM_PF_UNIX, \STREAM_SOCK_STREAM, \STREAM_IPPROTO_IP);
+        self::assertIsArray($pair);
+        stream_set_timeout($pair[0], 0, 100_000);
+        fwrite($pair[1], 'first part');
+
+        $this->expectException(TransportException::class);
+        $this->expectExceptionMessage('before its end');
+
+        $this->send(new Request(Method::Put, $this->uri('/echo'), body: new Stream($pair[0])));
+    }
+
     public function testHeadReturnsTheHeadersWithoutWaitingForABody(): void
     {
         $response = $this->send(new Request(Method::Head, $this->uri('/echo'), timeout: 5.0));

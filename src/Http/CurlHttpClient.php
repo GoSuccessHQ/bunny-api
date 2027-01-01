@@ -25,6 +25,11 @@ final class CurlHttpClient implements HttpClient
      */
     private const int STALL_SECONDS = 60;
 
+    /**
+     * cURL's CURL_READFUNC_ABORT, for which PHP has no constant.
+     */
+    private const int ABORT_UPLOAD = 0x10000000;
+
     private ?CurlHandle $handle = null;
 
     /**
@@ -112,12 +117,19 @@ final class CurlHttpClient implements HttpClient
             $options[\CURLOPT_LOW_SPEED_TIME] = self::STALL_SECONDS;
         }
 
-        $this->applyBody($request, $options);
+        $sourceStalled = false;
+        $this->applyBody($request, $options, $sourceStalled);
         $this->applyShare($options);
 
         curl_setopt_array($handle, $options);
 
-        if (curl_exec($handle) === false) {
+        $succeeded = curl_exec($handle) !== false;
+
+        if ($sourceStalled) {
+            throw new TransportException("The stream to upload to {$this->redact($request->uri)} stopped delivering data before its end.");
+        }
+
+        if (!$succeeded) {
             throw new TransportException(
                 "cURL error while requesting {$this->redact($request->uri)}: " . curl_error($handle),
                 curl_errno($handle),
@@ -136,8 +148,9 @@ final class CurlHttpClient implements HttpClient
 
     /**
      * @param array<int, mixed> $options
+     * @param bool              $stalled Set to true once the body stream stops before its end.
      */
-    private function applyBody(Request $request, array &$options): void
+    private function applyBody(Request $request, array &$options, bool &$stalled): void
     {
         $body = $request->body;
 
@@ -147,12 +160,19 @@ final class CurlHttpClient implements HttpClient
             $size = $body->size;
             $remaining = $size;
             $options[\CURLOPT_UPLOAD] = true;
-            $options[\CURLOPT_READFUNCTION] = static function (CurlHandle $_handle, mixed $_input, int $length) use ($resource, &$remaining): string {
+            $options[\CURLOPT_READFUNCTION] = static function (CurlHandle $_handle, mixed $_input, int $length) use ($resource, &$remaining, &$stalled): string|int {
                 if ($length < 1 || ($remaining !== null && $remaining < 1)) {
                     return '';
                 }
 
                 $chunk = fread($resource, $remaining === null ? $length : min($length, $remaining));
+
+                if (($chunk === false || $chunk === '') && !feof($resource)) {
+                    // E.g. a read timeout; ending the body here would upload a truncated file.
+                    $stalled = true;
+
+                    return self::ABORT_UPLOAD;
+                }
 
                 if ($chunk === false) {
                     return '';

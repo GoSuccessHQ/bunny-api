@@ -15,6 +15,7 @@ use GoSuccess\Bunny\Storage\Model\StorageObject;
 use GoSuccess\Bunny\Storage\StorageClient;
 use GoSuccess\Bunny\Storage\StorageRegion;
 use GoSuccess\Bunny\Tests\Support\MockHttpClient;
+use GoSuccess\Bunny\Tests\Support\StalledStreamWrapper;
 use InvalidArgumentException;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
@@ -161,6 +162,26 @@ final class StorageClientTest extends TestCase
                 self::fail('Expected a TransportException.');
             } catch (TransportException $e) {
                 self::assertStringContainsString('3 of 10 bytes', $e->getMessage());
+            }
+        }
+
+        self::assertSame(0, $http->callCount());
+    }
+
+    public function testRefusesAStalledStream(): void
+    {
+        $http = new MockHttpClient();
+        $pair = stream_socket_pair(\STREAM_PF_UNIX, \STREAM_SOCK_STREAM, \STREAM_IPPROTO_IP);
+        self::assertIsArray($pair);
+        stream_set_timeout($pair[0], 0, 100_000);
+        fwrite($pair[1], 'first part');
+
+        foreach ([$pair[0], StalledStreamWrapper::open()] as $resource) {
+            try {
+                $this->client($http)->upload('file', new Stream($resource));
+                self::fail('Expected a TransportException.');
+            } catch (TransportException $e) {
+                self::assertStringContainsString('before its end', $e->getMessage());
             }
         }
 
