@@ -7,6 +7,7 @@ namespace GoSuccess\Bunny\Tests\Unit\Logging;
 use DateTimeImmutable;
 use DateTimeZone;
 use GoSuccess\Bunny\Http\Response;
+use GoSuccess\Bunny\Http\Stream;
 use GoSuccess\Bunny\Logging\LoggingClient;
 use GoSuccess\Bunny\Logging\Model\LegacyLog;
 use GoSuccess\Bunny\Logging\Model\LegacyLogEntry;
@@ -63,6 +64,25 @@ final class LoggingTest extends TestCase
 
         // Iterating again starts over.
         self::assertCount(2, iterator_to_array($log));
+    }
+
+    public function testIterationsOfALegacyLogAreIndependent(): void
+    {
+        $log = new LegacyLog(Stream::fromString("HIT|200\nMISS|200\n\nSTALE|200\n"));
+        $pairs = [];
+
+        foreach ($log as $outer) {
+            foreach ($log as $inner) {
+                $pairs[] = "{$outer->cacheStatus}-{$inner->cacheStatus}";
+
+                // Never more than the nine pairs, should the iterations restart each other.
+                if (\count($pairs) > 9) {
+                    break 2;
+                }
+            }
+        }
+
+        self::assertSame(['HIT-HIT', 'HIT-MISS', 'HIT-STALE', 'MISS-HIT', 'MISS-MISS', 'MISS-STALE', 'STALE-HIT', 'STALE-MISS', 'STALE-STALE'], $pairs);
     }
 
     public function testOffsetPaginationAdvancesByTheLimit(): void

@@ -29,10 +29,24 @@ final readonly class LegacyLog implements IteratorAggregate
      */
     public function getIterator(): Generator
     {
-        rewind($this->stream->resource);
+        $resource = $this->stream->resource;
+        $position = 0;
         $index = 0;
 
-        while (($line = fgets($this->stream->resource)) !== false) {
+        while (true) {
+            // Another iteration or a copy of the raw file may have moved the stream.
+            if (ftell($resource) !== $position) {
+                fseek($resource, $position);
+            }
+
+            $line = fgets($resource);
+
+            if ($line === false) {
+                return;
+            }
+
+            $position = (int) ftell($resource);
+
             if (trim($line) !== '') {
                 yield $index++ => LegacyLogEntry::fromLine($line);
             }
