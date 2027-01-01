@@ -7,6 +7,7 @@ namespace GoSuccess\Bunny\Tests\Unit\Storage;
 use GoSuccess\Bunny\Bunny;
 use GoSuccess\Bunny\Core\Model\StorageZone;
 use GoSuccess\Bunny\Exception\NotFoundException;
+use GoSuccess\Bunny\Exception\TransportException;
 use GoSuccess\Bunny\Http\Method;
 use GoSuccess\Bunny\Http\Response;
 use GoSuccess\Bunny\Http\Stream;
@@ -119,6 +120,53 @@ final class StorageClientTest extends TestCase
         self::assertArrayNotHasKey('Checksum', $http->requests[3]->headers);
     }
 
+    public function testTheChecksumCoversExactlyTheStreamSize(): void
+    {
+        $http = new MockHttpClient(new Response(201), new Response(201), new Response(201));
+        $client = $this->client($http);
+        $seekable = Stream::fromString('AAAAABBBBB')->resource;
+
+        $client->upload('part', new Stream($seekable, 5));
+        $client->upload('part', new Stream(self::socket('AAAAABBBBB'), 5));
+        // The second part starts where the first one ends.
+        fseek($seekable, 5);
+        $client->upload('part', new Stream($seekable, 5));
+
+        self::assertSame(['AAAAA', 'AAAAA', 'BBBBB'], $http->bodies);
+
+        foreach ($http->bodies as $index => $body) {
+            self::assertSame(strtoupper(hash('sha256', (string) $body)), $http->requests[$index]->headers['Checksum']);
+        }
+    }
+
+    public function testUploadsASourceThatDeliversMoreThanItsFileSize(): void
+    {
+        $http = new MockHttpClient(new Response(201));
+        $resource = Stream::fromString('hello')->resource;
+        stream_filter_append($resource, 'convert.base64-encode', \STREAM_FILTER_READ);
+
+        $this->client($http)->upload('file', new Stream($resource));
+
+        self::assertSame(base64_encode('hello'), $http->bodies[0]);
+        self::assertSame(strtoupper(hash('sha256', base64_encode('hello'))), $http->requests[0]->headers['Checksum']);
+    }
+
+    public function testRefusesAStreamThatEndsBeforeItsSize(): void
+    {
+        $http = new MockHttpClient();
+
+        foreach ([self::socket('AAA'), Stream::fromString('AAA')->resource] as $resource) {
+            try {
+                $this->client($http)->upload('file', new Stream($resource, 10));
+                self::fail('Expected a TransportException.');
+            } catch (TransportException $e) {
+                self::assertStringContainsString('3 of 10 bytes', $e->getMessage());
+            }
+        }
+
+        self::assertSame(0, $http->callCount());
+    }
+
     public function testManagesDirectories(): void
     {
         $http = new MockHttpClient(new Response(201), new Response(200), new Response(200), new Response(200));
@@ -178,6 +226,21 @@ final class StorageClientTest extends TestCase
     public function testHidesThePasswordFromDumps(): void
     {
         self::assertStringNotContainsString('zone-password', print_r($this->client(new MockHttpClient()), true));
+    }
+
+    /**
+     * A non-seekable stream that ends after the given data.
+     *
+     * @return resource
+     */
+    private static function socket(string $data): mixed
+    {
+        $pair = stream_socket_pair(\STREAM_PF_UNIX, \STREAM_SOCK_STREAM, \STREAM_IPPROTO_IP);
+        self::assertIsArray($pair);
+        fwrite($pair[1], $data);
+        fclose($pair[1]);
+
+        return $pair[0];
     }
 
     private function client(MockHttpClient $http): StorageClient
