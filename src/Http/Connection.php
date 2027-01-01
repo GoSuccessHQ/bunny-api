@@ -123,7 +123,7 @@ final class Connection
         );
 
         $bodyStart = $body instanceof Stream ? $body->position() : null;
-        $sinkStart = $sink?->position();
+        $sinkStart = $sink === null ? null : self::writePosition($sink);
         $attempt = 0;
 
         while (true) {
@@ -213,6 +213,25 @@ final class Connection
         $queryString = Query::build($query);
 
         return $queryString === '' ? $uri : "{$uri}?{$queryString}";
+    }
+
+    /**
+     * Where the next write to the sink goes, or null if that is unknown.
+     *
+     * A stream opened for appending always writes to its end, while PHP reports
+     * the position 0 until the first write.
+     *
+     * @return int<0, max>|null
+     */
+    private static function writePosition(Stream $sink): ?int
+    {
+        if (!str_starts_with(stream_get_meta_data($sink->resource)['mode'], 'a')) {
+            return $sink->position();
+        }
+
+        $stat = fstat($sink->resource);
+
+        return $stat === false ? null : max(0, $stat['size']);
     }
 
     /**
