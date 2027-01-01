@@ -483,6 +483,10 @@ final class TusUploader
         $host = \is_array($parts) ? ($parts['host'] ?? '') : '';
         $port = \is_array($parts) && isset($parts['port']) ? ":{$parts['port']}" : '';
 
+        if (str_starts_with($location, '//')) {
+            return "{$scheme}:{$location}";
+        }
+
         if (str_starts_with($location, '/')) {
             return "{$scheme}://{$host}{$port}{$location}";
         }

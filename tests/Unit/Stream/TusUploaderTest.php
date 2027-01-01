@@ -84,11 +84,12 @@ final class TusUploaderTest extends TestCase
 
     public function testResolvesRelativeLocations(): void
     {
-        $http = new MockHttpClient(self::created('/tusupload/xyz'), self::created('xyz'));
+        $http = new MockHttpClient(self::created('/tusupload/xyz'), self::created('xyz'), self::created('//eu.example.com/files/1'));
         $uploader = $this->uploader($http);
 
         self::assertSame('https://video.bunnycdn.com/tusupload/xyz', $uploader->create('v-1', 10, 'video/mp4', 'Clip')->url);
         self::assertSame('https://video.bunnycdn.com/tusupload/xyz', $uploader->create('v-1', 10, 'video/mp4', 'Clip')->url);
+        self::assertSame('https://eu.example.com/files/1', $uploader->create('v-1', 10, 'video/mp4', 'Clip')->url);
     }
 
     public function testReportsProgressConfirmedAfterALostResponse(): void
