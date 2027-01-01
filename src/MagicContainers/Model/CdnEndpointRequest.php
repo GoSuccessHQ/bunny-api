@@ -7,9 +7,11 @@ declare(strict_types=1);
 namespace GoSuccess\Bunny\MagicContainers\Model;
 
 use GoSuccess\Bunny\Model\Cast;
+use GoSuccess\Bunny\Model\Json;
 use GoSuccess\Bunny\Model\RequestModel;
 use GoSuccess\Bunny\Model\ResponseModel;
 use GoSuccess\Bunny\Model\Undefined;
+use stdClass;
 
 /** Schema: CdnEndpointRequest */
 final readonly class CdnEndpointRequest implements RequestModel, ResponseModel
@@ -68,7 +70,7 @@ final readonly class CdnEndpointRequest implements RequestModel, ResponseModel
         }
 
         if (isset($this->provided['stickySessions'])) {
-            $data['stickySessions'] = $this->stickySessions->toArray();
+            $data['stickySessions'] = Json::map($this->stickySessions->toArray());
         }
 
         if (isset($this->provided['pullZoneId'])) {
@@ -76,7 +78,7 @@ final readonly class CdnEndpointRequest implements RequestModel, ResponseModel
         }
 
         if (isset($this->provided['portMappings'])) {
-            $data['portMappings'] = array_map(static fn(ContainerPortMappingRequest $item): array => $item->toArray(), $this->portMappings);
+            $data['portMappings'] = array_map(static fn(ContainerPortMappingRequest $item): array|stdClass => Json::map($item->toArray()), $this->portMappings);
         }
 
         return $data;

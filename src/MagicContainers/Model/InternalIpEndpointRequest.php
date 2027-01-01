@@ -7,9 +7,11 @@ declare(strict_types=1);
 namespace GoSuccess\Bunny\MagicContainers\Model;
 
 use GoSuccess\Bunny\Model\Cast;
+use GoSuccess\Bunny\Model\Json;
 use GoSuccess\Bunny\Model\RequestModel;
 use GoSuccess\Bunny\Model\ResponseModel;
 use GoSuccess\Bunny\Model\Undefined;
+use stdClass;
 
 /**
  * The settings of a public IP endpoint.
@@ -50,7 +52,7 @@ final readonly class InternalIpEndpointRequest implements RequestModel, Response
         $data = [];
 
         if (isset($this->provided['portMappings'])) {
-            $data['portMappings'] = array_map(static fn(ContainerPortMappingRequest $item): array => $item->toArray(), $this->portMappings);
+            $data['portMappings'] = array_map(static fn(ContainerPortMappingRequest $item): array|stdClass => Json::map($item->toArray()), $this->portMappings);
         }
 
         return $data;

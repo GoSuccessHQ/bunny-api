@@ -9,6 +9,7 @@ use Closure;
 use DateTimeImmutable;
 use DateTimeZone;
 use Exception;
+use stdClass;
 
 /**
  * Type-safe conversion of loosely typed JSON values into PHP types, used by the
@@ -140,7 +141,9 @@ final class Cast
      */
     public static function model(string $model, mixed $value): ?ResponseModel
     {
-        return \is_array($value) ? $model::fromArray($value) : null;
+        $data = self::object($value);
+
+        return $data === null ? null : $model::fromArray($data);
     }
 
     /**
@@ -150,7 +153,12 @@ final class Cast
      */
     public static function object(mixed $value): ?array
     {
-        return \is_array($value) ? $value : null;
+        // Request payloads hold empty objects as stdClass.
+        return match (true) {
+            \is_array($value) => $value,
+            $value instanceof stdClass => (array) $value,
+            default => null,
+        };
     }
 
     /**
@@ -169,8 +177,10 @@ final class Cast
         $list = [];
 
         foreach ($value as $item) {
-            if (\is_array($item)) {
-                $list[] = $model::fromArray($item);
+            $data = self::object($item);
+
+            if ($data !== null) {
+                $list[] = $model::fromArray($data);
             }
         }
 
@@ -214,7 +224,9 @@ final class Cast
      */
     public static function mapOf(mixed $value, Closure $item): array
     {
-        if (!\is_array($value)) {
+        $value = self::object($value);
+
+        if ($value === null) {
             return [];
         }
 

@@ -7,6 +7,7 @@ declare(strict_types=1);
 namespace GoSuccess\Bunny\MagicContainers\Model;
 
 use GoSuccess\Bunny\MagicContainers\Enum\RegistryType;
+use GoSuccess\Bunny\Model\Json;
 use GoSuccess\Bunny\Model\RequestModel;
 use GoSuccess\Bunny\Model\Undefined;
 
@@ -31,7 +32,7 @@ final readonly class ContainerRegistryRequest implements RequestModel
         }
 
         if (!$this->passwordCredentials instanceof Undefined) {
-            $data['passwordCredentials'] = $this->passwordCredentials->toArray();
+            $data['passwordCredentials'] = Json::map($this->passwordCredentials->toArray());
         }
 
         return $data;

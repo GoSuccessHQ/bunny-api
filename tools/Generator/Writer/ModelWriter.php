@@ -349,7 +349,10 @@ final class ModelWriter
         return match ($type->kind) {
             PhpType::STRING, PhpType::INT, PhpType::FLOAT, PhpType::BOOL, PhpType::MIXED => $expression,
             PhpType::ENUM => "{$expression}{$safe}value",
-            PhpType::MODEL => "{$expression}{$safe}toArray()",
+            // An empty model must be sent as {}, not as [].
+            PhpType::MODEL => $nullable
+                ? "{$expression} === null ? null : {$file->alias(self::JSON)}::map({$expression}->toArray())"
+                : "{$file->alias(self::JSON)}::map({$expression}->toArray())",
             PhpType::DATE => $nullable
                 ? "{$expression} === null ? null : {$file->alias(self::JSON)}::date({$expression})"
                 : "{$file->alias(self::JSON)}::date({$expression})",
@@ -380,7 +383,7 @@ final class ModelWriter
 
         return match ($item->kind) {
             PhpType::ENUM => "static fn({$alias($item->classOrFail())} \$item): {$item->backing} => \$item->value",
-            PhpType::MODEL => "static fn({$alias($item->classOrFail())} \$item): array => \$item->toArray()",
+            PhpType::MODEL => "static fn({$alias($item->classOrFail())} \$item): array|{$file->alias('stdClass')} => {$file->alias(self::JSON)}::map(\$item->toArray())",
             PhpType::DATE => "{$file->alias(self::JSON)}::date(...)",
             default => "static fn(mixed \$item): mixed => {$this->serialize($item, '$item', false, $file)}",
         };

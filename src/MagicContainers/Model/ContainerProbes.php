@@ -7,6 +7,7 @@ declare(strict_types=1);
 namespace GoSuccess\Bunny\MagicContainers\Model;
 
 use GoSuccess\Bunny\Model\Cast;
+use GoSuccess\Bunny\Model\Json;
 use GoSuccess\Bunny\Model\RequestModel;
 use GoSuccess\Bunny\Model\ResponseModel;
 use GoSuccess\Bunny\Model\Undefined;
@@ -56,15 +57,15 @@ final readonly class ContainerProbes implements RequestModel, ResponseModel
         $data = [];
 
         if (isset($this->provided['startup'])) {
-            $data['startup'] = $this->startup->toArray();
+            $data['startup'] = Json::map($this->startup->toArray());
         }
 
         if (isset($this->provided['readiness'])) {
-            $data['readiness'] = $this->readiness->toArray();
+            $data['readiness'] = Json::map($this->readiness->toArray());
         }
 
         if (isset($this->provided['liveness'])) {
-            $data['liveness'] = $this->liveness->toArray();
+            $data['liveness'] = Json::map($this->liveness->toArray());
         }
 
         return $data;

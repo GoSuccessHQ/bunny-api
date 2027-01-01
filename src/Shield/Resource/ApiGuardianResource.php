@@ -8,6 +8,7 @@ namespace GoSuccess\Bunny\Shield\Resource;
 
 use GoSuccess\Bunny\Http\Method;
 use GoSuccess\Bunny\Model\Cast;
+use GoSuccess\Bunny\Model\Json;
 use GoSuccess\Bunny\Resource\AbstractResource;
 use GoSuccess\Bunny\Shield\Enum\ApiGuardianRateLimitType;
 use GoSuccess\Bunny\Shield\Enum\RateLimitTimeframe;
@@ -130,7 +131,7 @@ final class ApiGuardianResource extends AbstractResource
         }
 
         if ($injectionDetectionParameters !== null) {
-            $body['injectionDetectionParameters'] = $injectionDetectionParameters->toArray();
+            $body['injectionDetectionParameters'] = Json::map($injectionDetectionParameters->toArray());
         }
 
         if ($detectParameterXss !== null) {

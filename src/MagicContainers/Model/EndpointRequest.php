@@ -7,6 +7,7 @@ declare(strict_types=1);
 namespace GoSuccess\Bunny\MagicContainers\Model;
 
 use GoSuccess\Bunny\Model\Cast;
+use GoSuccess\Bunny\Model\Json;
 use GoSuccess\Bunny\Model\RequestModel;
 use GoSuccess\Bunny\Model\ResponseModel;
 use GoSuccess\Bunny\Model\Undefined;
@@ -67,15 +68,15 @@ final readonly class EndpointRequest implements RequestModel, ResponseModel
         }
 
         if (isset($this->provided['cdn'])) {
-            $data['cdn'] = $this->cdn?->toArray();
+            $data['cdn'] = $this->cdn === null ? null : Json::map($this->cdn->toArray());
         }
 
         if (isset($this->provided['anycast'])) {
-            $data['anycast'] = $this->anycast?->toArray();
+            $data['anycast'] = $this->anycast === null ? null : Json::map($this->anycast->toArray());
         }
 
         if (isset($this->provided['internalIp'])) {
-            $data['internalIp'] = $this->internalIp?->toArray();
+            $data['internalIp'] = $this->internalIp === null ? null : Json::map($this->internalIp->toArray());
         }
 
         return $data;

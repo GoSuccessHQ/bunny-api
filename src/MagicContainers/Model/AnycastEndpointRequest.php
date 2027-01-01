@@ -8,9 +8,11 @@ namespace GoSuccess\Bunny\MagicContainers\Model;
 
 use GoSuccess\Bunny\MagicContainers\Enum\AnycastIpProtocolVersion;
 use GoSuccess\Bunny\Model\Cast;
+use GoSuccess\Bunny\Model\Json;
 use GoSuccess\Bunny\Model\RequestModel;
 use GoSuccess\Bunny\Model\ResponseModel;
 use GoSuccess\Bunny\Model\Undefined;
+use stdClass;
 
 /** Schema: AnycastEndpointRequest */
 final readonly class AnycastEndpointRequest implements RequestModel, ResponseModel
@@ -57,7 +59,7 @@ final readonly class AnycastEndpointRequest implements RequestModel, ResponseMod
         }
 
         if (isset($this->provided['portMappings'])) {
-            $data['portMappings'] = array_map(static fn(ContainerPortMappingRequest $item): array => $item->toArray(), $this->portMappings);
+            $data['portMappings'] = array_map(static fn(ContainerPortMappingRequest $item): array|stdClass => Json::map($item->toArray()), $this->portMappings);
         }
 
         return $data;

@@ -8,6 +8,7 @@ namespace GoSuccess\Bunny\Shield\Resource;
 
 use GoSuccess\Bunny\Http\Method;
 use GoSuccess\Bunny\Model\Cast;
+use GoSuccess\Bunny\Model\Json;
 use GoSuccess\Bunny\Resource\AbstractResource;
 use GoSuccess\Bunny\Shield\Enum\BotCategorizationAction;
 use GoSuccess\Bunny\Shield\Enum\BotCategory;
@@ -65,15 +66,15 @@ final class BotDetectionResource extends AbstractResource
         }
 
         if ($requestIntegrity !== null) {
-            $body['requestIntegrity'] = $requestIntegrity->toArray();
+            $body['requestIntegrity'] = Json::map($requestIntegrity->toArray());
         }
 
         if ($ipAddress !== null) {
-            $body['ipAddress'] = $ipAddress->toArray();
+            $body['ipAddress'] = Json::map($ipAddress->toArray());
         }
 
         if ($browserFingerprint !== null) {
-            $body['browserFingerprint'] = $browserFingerprint->toArray();
+            $body['browserFingerprint'] = Json::map($browserFingerprint->toArray());
         }
 
         $data = $this->connection->json(Method::Patch, "shield/shield-zone/{$shieldZoneId}/bot-detection", body: $body);

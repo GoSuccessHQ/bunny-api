@@ -394,11 +394,14 @@ final class ResourceWriter
 
         return match ($type->kind) {
             PhpType::ENUM => "{$expression}{$safe}value",
-            PhpType::MODEL => "{$expression}{$safe}toArray()",
+            // An empty model must be sent as {}, not as [].
+            PhpType::MODEL => $nullable
+                ? "{$expression} === null ? null : {$file->alias(self::JSON)}::map({$expression}->toArray())"
+                : "{$file->alias(self::JSON)}::map({$expression}->toArray())",
             PhpType::DATE => "{$file->alias(self::JSON)}::date({$expression})",
             PhpType::MAP, PhpType::OBJECT => "{$file->alias(self::JSON)}::map({$expression})",
             PhpType::LIST => match ($type->itemOrFail()->kind) {
-                PhpType::MODEL => "array_map(static fn({$file->alias($type->itemOrFail()->classOrFail())} \$item): array => \$item->toArray(), {$expression})",
+                PhpType::MODEL => "array_map(static fn({$file->alias($type->itemOrFail()->classOrFail())} \$item): array|{$file->alias('stdClass')} => {$file->alias(self::JSON)}::map(\$item->toArray()), {$expression})",
                 PhpType::ENUM => "array_map(static fn({$file->alias($type->itemOrFail()->classOrFail())} \$item): {$type->itemOrFail()->backing} => \$item->value, {$expression})",
                 default => $expression,
             },

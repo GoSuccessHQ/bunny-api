@@ -8,6 +8,7 @@ namespace GoSuccess\Bunny\Core\Model;
 
 use GoSuccess\Bunny\Core\Enum\DrmVersion;
 use GoSuccess\Bunny\Core\Enum\EncodingTier;
+use GoSuccess\Bunny\Model\Json;
 use GoSuccess\Bunny\Model\RequestModel;
 use GoSuccess\Bunny\Model\Undefined;
 
@@ -368,11 +369,11 @@ final readonly class VideoLibraryUpdate implements RequestModel
         }
 
         if (!$this->appleFairPlayDrm instanceof Undefined) {
-            $data['AppleFairPlayDrm'] = $this->appleFairPlayDrm?->toArray();
+            $data['AppleFairPlayDrm'] = $this->appleFairPlayDrm === null ? null : Json::map($this->appleFairPlayDrm->toArray());
         }
 
         if (!$this->googleWidevineDrm instanceof Undefined) {
-            $data['GoogleWidevineDrm'] = $this->googleWidevineDrm?->toArray();
+            $data['GoogleWidevineDrm'] = $this->googleWidevineDrm === null ? null : Json::map($this->googleWidevineDrm->toArray());
         }
 
         if (!$this->playerVersion instanceof Undefined) {

@@ -7,8 +7,10 @@ declare(strict_types=1);
 namespace GoSuccess\Bunny\MagicContainers\Model;
 
 use GoSuccess\Bunny\MagicContainers\Enum\ApplicationRuntimeType;
+use GoSuccess\Bunny\Model\Json;
 use GoSuccess\Bunny\Model\RequestModel;
 use GoSuccess\Bunny\Model\Undefined;
+use stdClass;
 
 /** Schema: PatchApplicationRequest */
 final readonly class PatchApplicationRequest implements RequestModel
@@ -37,19 +39,19 @@ final readonly class PatchApplicationRequest implements RequestModel
         }
 
         if (!$this->autoScaling instanceof Undefined) {
-            $data['autoScaling'] = $this->autoScaling->toArray();
+            $data['autoScaling'] = Json::map($this->autoScaling->toArray());
         }
 
         if (!$this->regionSettings instanceof Undefined) {
-            $data['regionSettings'] = $this->regionSettings->toArray();
+            $data['regionSettings'] = Json::map($this->regionSettings->toArray());
         }
 
         if (!$this->containerTemplates instanceof Undefined) {
-            $data['containerTemplates'] = array_map(static fn(ContainerRequest $item): array => $item->toArray(), $this->containerTemplates);
+            $data['containerTemplates'] = array_map(static fn(ContainerRequest $item): array|stdClass => Json::map($item->toArray()), $this->containerTemplates);
         }
 
         if (!$this->volumes instanceof Undefined) {
-            $data['volumes'] = array_map(static fn(VolumeRequest $item): array => $item->toArray(), $this->volumes);
+            $data['volumes'] = array_map(static fn(VolumeRequest $item): array|stdClass => Json::map($item->toArray()), $this->volumes);
         }
 
         return $data;

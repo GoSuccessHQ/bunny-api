@@ -7,6 +7,7 @@ declare(strict_types=1);
 namespace GoSuccess\Bunny\EdgeScripting\Model;
 
 use GoSuccess\Bunny\Model\Cast;
+use GoSuccess\Bunny\Model\Json;
 use GoSuccess\Bunny\Model\RequestModel;
 use GoSuccess\Bunny\Model\ResponseModel;
 use GoSuccess\Bunny\Model\Undefined;
@@ -60,11 +61,11 @@ final readonly class SourceCodeIntegration implements RequestModel, ResponseMode
         }
 
         if (isset($this->provided['RepositorySettings'])) {
-            $data['RepositorySettings'] = $this->repositorySettings?->toArray();
+            $data['RepositorySettings'] = $this->repositorySettings === null ? null : Json::map($this->repositorySettings->toArray());
         }
 
         if (isset($this->provided['DeployConfiguration'])) {
-            $data['DeployConfiguration'] = $this->deployConfiguration?->toArray();
+            $data['DeployConfiguration'] = $this->deployConfiguration === null ? null : Json::map($this->deployConfiguration->toArray());
         }
 
         return $data;

@@ -7,8 +7,10 @@ declare(strict_types=1);
 namespace GoSuccess\Bunny\MagicContainers\Model;
 
 use GoSuccess\Bunny\MagicContainers\Enum\ImagePullPolicy;
+use GoSuccess\Bunny\Model\Json;
 use GoSuccess\Bunny\Model\RequestModel;
 use GoSuccess\Bunny\Model\Undefined;
+use stdClass;
 
 /** Schema: AddContainerRequest */
 final readonly class AddContainerRequest implements RequestModel
@@ -54,23 +56,23 @@ final readonly class AddContainerRequest implements RequestModel
         }
 
         if (!$this->entryPoint instanceof Undefined) {
-            $data['entryPoint'] = $this->entryPoint->toArray();
+            $data['entryPoint'] = Json::map($this->entryPoint->toArray());
         }
 
         if (!$this->probes instanceof Undefined) {
-            $data['probes'] = $this->probes->toArray();
+            $data['probes'] = Json::map($this->probes->toArray());
         }
 
         if (!$this->environmentVariables instanceof Undefined) {
-            $data['environmentVariables'] = array_map(static fn(EnvironmentVariable $item): array => $item->toArray(), $this->environmentVariables);
+            $data['environmentVariables'] = array_map(static fn(EnvironmentVariable $item): array|stdClass => Json::map($item->toArray()), $this->environmentVariables);
         }
 
         if (!$this->endpoints instanceof Undefined) {
-            $data['endpoints'] = array_map(static fn(EndpointRequest $item): array => $item->toArray(), $this->endpoints);
+            $data['endpoints'] = array_map(static fn(EndpointRequest $item): array|stdClass => Json::map($item->toArray()), $this->endpoints);
         }
 
         if (!$this->volumeMounts instanceof Undefined) {
-            $data['volumeMounts'] = array_map(static fn(VolumeMountRequest $item): array => $item->toArray(), $this->volumeMounts);
+            $data['volumeMounts'] = array_map(static fn(VolumeMountRequest $item): array|stdClass => Json::map($item->toArray()), $this->volumeMounts);
         }
 
         return $data;
