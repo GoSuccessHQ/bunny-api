@@ -33,5 +33,5 @@ use GoSuccess\Bunny\Storage\StorageRegion;
 $bunny = new Bunny('your-api-key');
 $storage = $bunny->storage('my-zone', 'zone-password', StorageRegion::Falkenstein);
 
-$storage->download(path: 'example', target: Stream::fromFile('path/to/file'));
+$storage->download(path: 'example', target: Stream::fromFile('path/to/file', 'wb'));
 ```
