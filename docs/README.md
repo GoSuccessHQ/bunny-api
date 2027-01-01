@@ -215,7 +215,7 @@ Client `LoggingClient` in `GoSuccess\Bunny\Logging`, reached via `$bunny->loggin
 Raw CDN request logs of the last 3 days.
 
 - [`list()`](logging/logs/list.md) — Query CDN access logs for a pull zone
-- [`all()`](logging/logs/all.md) — Iterate lazily over every item of list(), across all pages
+- [`all()`](logging/logs/all.md) — Iterate lazily over every item of list(), across all pages. Without $to, the range ends at the time of this call
 - [`legacy()`](logging/logs/legacy.md) — Download the log of one day through the legacy v1 endpoint
 
 ## Edge Storage API
