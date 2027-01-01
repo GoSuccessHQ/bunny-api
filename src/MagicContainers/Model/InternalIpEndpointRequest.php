@@ -43,7 +43,7 @@ final readonly class InternalIpEndpointRequest implements RequestModel, Response
     public static function fromArray(array $data): static
     {
         return new self(
-            portMappings: Cast::modelList(ContainerPortMappingRequest::class, $data['portMappings'] ?? null) ?: Undefined::Value,
+            portMappings: Cast::providedCollection($data, 'portMappings', Cast::modelList(ContainerPortMappingRequest::class, $data['portMappings'] ?? null)),
         );
     }
 

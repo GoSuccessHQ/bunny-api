@@ -42,7 +42,7 @@ final readonly class GrpcProbeRequestDetails implements RequestModel, ResponseMo
     {
         return new self(
             portNumber: Cast::int($data['portNumber'] ?? null) ?? Undefined::Value,
-            serviceName: Cast::string($data['serviceName'] ?? null) ?? Undefined::Value,
+            serviceName: Cast::provided($data, 'serviceName', Cast::string($data['serviceName'] ?? null)),
         );
     }
 

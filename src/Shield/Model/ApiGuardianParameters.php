@@ -64,10 +64,10 @@ final readonly class ApiGuardianParameters implements RequestModel, ResponseMode
     public static function fromArray(array $data): static
     {
         return new self(
-            path: Cast::listOf($data['Path'] ?? null, Cast::string(...)) ?: Undefined::Value,
-            query: Cast::listOf($data['Query'] ?? null, Cast::string(...)) ?: Undefined::Value,
-            header: Cast::listOf($data['Header'] ?? null, Cast::string(...)) ?: Undefined::Value,
-            cookie: Cast::listOf($data['Cookie'] ?? null, Cast::string(...)) ?: Undefined::Value,
+            path: Cast::providedCollection($data, 'Path', Cast::listOf($data['Path'] ?? null, Cast::string(...))),
+            query: Cast::providedCollection($data, 'Query', Cast::listOf($data['Query'] ?? null, Cast::string(...))),
+            header: Cast::providedCollection($data, 'Header', Cast::listOf($data['Header'] ?? null, Cast::string(...))),
+            cookie: Cast::providedCollection($data, 'Cookie', Cast::listOf($data['Cookie'] ?? null, Cast::string(...))),
         );
     }
 

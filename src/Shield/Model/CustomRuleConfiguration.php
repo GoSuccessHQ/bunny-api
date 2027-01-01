@@ -119,14 +119,14 @@ final readonly class CustomRuleConfiguration implements RequestModel, ResponseMo
     {
         return new self(
             actionType: Cast::intEnum(WafRuleActionType::class, $data['actionType'] ?? null) ?? Undefined::Value,
-            variableTypes: Cast::mapOf($data['variableTypes'] ?? null, Cast::string(...)) ?: Undefined::Value,
+            variableTypes: Cast::providedCollection($data, 'variableTypes', Cast::mapOf($data['variableTypes'] ?? null, Cast::string(...))),
             operatorType: Cast::intEnum(WafRuleOperatorType::class, $data['operatorType'] ?? null) ?? Undefined::Value,
             severityType: Cast::intEnum(WafRuleSeverityType::class, $data['severityType'] ?? null) ?? Undefined::Value,
-            transformationTypes: Cast::listOf($data['transformationTypes'] ?? null, static fn(mixed $value): ?WafRuleTransformationType => Cast::intEnum(WafRuleTransformationType::class, $value)) ?: Undefined::Value,
-            value: Cast::string($data['value'] ?? null) ?? Undefined::Value,
-            isNegated: Cast::bool($data['isNegated'] ?? null) ?? Undefined::Value,
-            isRegexVariable: Cast::bool($data['isRegexVariable'] ?? null) ?? Undefined::Value,
-            chainedRuleConditions: Cast::modelList(ChainedRuleCondition::class, $data['chainedRuleConditions'] ?? null) ?: Undefined::Value,
+            transformationTypes: Cast::providedCollection($data, 'transformationTypes', Cast::listOf($data['transformationTypes'] ?? null, static fn(mixed $value): ?WafRuleTransformationType => Cast::intEnum(WafRuleTransformationType::class, $value))),
+            value: Cast::provided($data, 'value', Cast::string($data['value'] ?? null)),
+            isNegated: Cast::provided($data, 'isNegated', Cast::bool($data['isNegated'] ?? null)),
+            isRegexVariable: Cast::provided($data, 'isRegexVariable', Cast::bool($data['isRegexVariable'] ?? null)),
+            chainedRuleConditions: Cast::providedCollection($data, 'chainedRuleConditions', Cast::modelList(ChainedRuleCondition::class, $data['chainedRuleConditions'] ?? null)),
         );
     }
 

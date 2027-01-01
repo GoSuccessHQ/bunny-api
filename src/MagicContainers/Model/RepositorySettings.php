@@ -45,9 +45,9 @@ final readonly class RepositorySettings implements RequestModel, ResponseModel
     public static function fromArray(array $data): static
     {
         return new self(
-            templateRepository: Cast::string($data['templateRepository'] ?? null) ?? Undefined::Value,
-            repositoryName: Cast::string($data['repositoryName'] ?? null) ?? Undefined::Value,
-            owner: Cast::string($data['owner'] ?? null) ?? Undefined::Value,
+            templateRepository: Cast::provided($data, 'templateRepository', Cast::string($data['templateRepository'] ?? null)),
+            repositoryName: Cast::provided($data, 'repositoryName', Cast::string($data['repositoryName'] ?? null)),
+            owner: Cast::provided($data, 'owner', Cast::string($data['owner'] ?? null)),
         );
     }
 

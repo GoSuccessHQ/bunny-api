@@ -62,7 +62,7 @@ final readonly class BrowserFingerprintConfiguration implements RequestModel, Re
         return new self(
             sensitivity: Cast::intEnum(BotDetectionSensitivity::class, $data['sensitivity'] ?? null) ?? Undefined::Value,
             aggression: Cast::intEnum(BrowserFingerprintAggression::class, $data['aggression'] ?? null) ?? Undefined::Value,
-            complexEnabled: Cast::bool($data['complexEnabled'] ?? null) ?? Undefined::Value,
+            complexEnabled: Cast::provided($data, 'complexEnabled', Cast::bool($data['complexEnabled'] ?? null)),
         );
     }
 

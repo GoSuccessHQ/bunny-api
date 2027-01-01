@@ -242,4 +242,37 @@ final class Cast
 
         return $map;
     }
+
+    /**
+     * A converted value for a model that may be sent back: null only if the
+     * payload holds an explicit null. An absent or unreadable value is left out
+     * of requests, as it would otherwise be cleared.
+     *
+     * @template T
+     *
+     * @param array<array-key, mixed> $data
+     * @param T                       $value The converted $data[$key].
+     *
+     * @return T|Undefined
+     */
+    public static function provided(array $data, string $key, mixed $value): mixed
+    {
+        return $value !== null || (\array_key_exists($key, $data) && $data[$key] === null) ? $value : Undefined::Value;
+    }
+
+    /**
+     * Like {@see provided()} for lists and maps: empty only if the payload holds
+     * an empty one.
+     *
+     * @template T
+     *
+     * @param array<array-key, mixed> $data
+     * @param T                       $value The converted $data[$key].
+     *
+     * @return T|Undefined
+     */
+    public static function providedCollection(array $data, string $key, mixed $value): mixed
+    {
+        return $value !== [] || self::object($data[$key] ?? null) === [] ? $value : Undefined::Value;
+    }
 }

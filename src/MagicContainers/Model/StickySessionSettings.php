@@ -48,7 +48,7 @@ final readonly class StickySessionSettings implements RequestModel, ResponseMode
     {
         return new self(
             enabled: Cast::bool($data['enabled'] ?? null) ?? Undefined::Value,
-            sessionHeaders: Cast::listOf($data['sessionHeaders'] ?? null, Cast::string(...)) ?: Undefined::Value,
+            sessionHeaders: Cast::providedCollection($data, 'sessionHeaders', Cast::listOf($data['sessionHeaders'] ?? null, Cast::string(...))),
             cookieName: Cast::string($data['cookieName'] ?? null) ?? Undefined::Value,
         );
     }

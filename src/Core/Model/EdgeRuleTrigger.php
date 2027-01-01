@@ -62,9 +62,9 @@ final readonly class EdgeRuleTrigger implements RequestModel, ResponseModel
     {
         return new self(
             type: Cast::intEnum(EdgeRuleTriggerType::class, $data['Type'] ?? null) ?? Undefined::Value,
-            patternMatches: Cast::listOf($data['PatternMatches'] ?? null, Cast::string(...)) ?: Undefined::Value,
+            patternMatches: Cast::providedCollection($data, 'PatternMatches', Cast::listOf($data['PatternMatches'] ?? null, Cast::string(...))),
             patternMatchingType: Cast::intEnum(PatternMatchingType::class, $data['PatternMatchingType'] ?? null) ?? Undefined::Value,
-            parameter1: Cast::string($data['Parameter1'] ?? null) ?? Undefined::Value,
+            parameter1: Cast::provided($data, 'Parameter1', Cast::string($data['Parameter1'] ?? null)),
         );
     }
 

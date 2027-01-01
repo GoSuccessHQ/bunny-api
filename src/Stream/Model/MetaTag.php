@@ -44,8 +44,8 @@ final readonly class MetaTag implements RequestModel, ResponseModel
     public static function fromArray(array $data): static
     {
         return new self(
-            property: Cast::string($data['property'] ?? null) ?? Undefined::Value,
-            value: Cast::string($data['value'] ?? null) ?? Undefined::Value,
+            property: Cast::provided($data, 'property', Cast::string($data['property'] ?? null)),
+            value: Cast::provided($data, 'value', Cast::string($data['value'] ?? null)),
         );
     }
 

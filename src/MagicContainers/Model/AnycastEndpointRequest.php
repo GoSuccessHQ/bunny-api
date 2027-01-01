@@ -46,7 +46,7 @@ final readonly class AnycastEndpointRequest implements RequestModel, ResponseMod
     {
         return new self(
             type: Cast::stringEnum(AnycastIpProtocolVersion::class, $data['type'] ?? null) ?? Undefined::Value,
-            portMappings: Cast::modelList(ContainerPortMappingRequest::class, $data['portMappings'] ?? null) ?: Undefined::Value,
+            portMappings: Cast::providedCollection($data, 'portMappings', Cast::modelList(ContainerPortMappingRequest::class, $data['portMappings'] ?? null)),
         );
     }
 

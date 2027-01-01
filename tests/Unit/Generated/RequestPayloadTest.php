@@ -43,4 +43,29 @@ final class RequestPayloadTest extends TestCase
         $probes = ContainerProbes::fromArray(['readiness' => ['httpGet' => []]])->toArray();
         self::assertSame('{"readiness":{"httpGet":{}}}', Connection::encodeJson(ContainerProbes::fromArray($probes)->toArray()));
     }
+
+    public function testModelsReadFromAResponseKeepEmptyListsAndNulls(): void
+    {
+        $settings = ['learningModeUntil' => null, 'wafEnabled' => false, 'wafDisabledRules' => []];
+        self::assertSame($settings, ShieldZoneSettings::fromArray($settings)->toArray());
+
+        $rule = ['variableTypes' => [], 'transformationTypes' => [], 'chainedRuleConditions' => []];
+        self::assertSame(
+            '{"variableTypes":{},"transformationTypes":[],"chainedRuleConditions":[]}',
+            Connection::encodeJson(CustomRuleConfiguration::fromArray($rule)->toArray()),
+        );
+
+        // The payload itself can be read again, too.
+        $payload = CustomRuleConfiguration::fromArray($rule)->toArray();
+        self::assertEquals($payload, CustomRuleConfiguration::fromArray($payload)->toArray());
+    }
+
+    public function testModelsReadFromAResponseLeaveOutWhatTheyCannotRepresent(): void
+    {
+        // Absent, a list that is null, and values this version does not know: sending
+        // an empty value instead would change the setting.
+        self::assertSame([], ShieldZoneSettings::fromArray([])->toArray());
+        self::assertSame([], ShieldZoneSettings::fromArray(['wafDisabledRules' => null, 'learningModeUntil' => 'not a date'])->toArray());
+        self::assertSame([], CustomRuleConfiguration::fromArray(['transformationTypes' => [999_999], 'actionType' => 999_999])->toArray());
+    }
 }

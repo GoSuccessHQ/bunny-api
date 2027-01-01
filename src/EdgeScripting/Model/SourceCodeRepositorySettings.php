@@ -50,10 +50,10 @@ final readonly class SourceCodeRepositorySettings implements RequestModel, Respo
     public static function fromArray(array $data): static
     {
         return new self(
-            id: Cast::int($data['Id'] ?? null) ?? Undefined::Value,
-            name: Cast::string($data['Name'] ?? null) ?? Undefined::Value,
+            id: Cast::provided($data, 'Id', Cast::int($data['Id'] ?? null)),
+            name: Cast::provided($data, 'Name', Cast::string($data['Name'] ?? null)),
             private: Cast::bool($data['Private'] ?? null) ?? Undefined::Value,
-            templateUrl: Cast::string($data['TemplateUrl'] ?? null) ?? Undefined::Value,
+            templateUrl: Cast::provided($data, 'TemplateUrl', Cast::string($data['TemplateUrl'] ?? null)),
         );
     }
 
