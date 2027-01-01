@@ -10,8 +10,10 @@ use GoSuccess\Bunny\Http\Method;
 use GoSuccess\Bunny\Http\Request;
 use GoSuccess\Bunny\Http\Response;
 use GoSuccess\Bunny\Http\Stream;
+use GoSuccess\Bunny\Tests\Support\DroppingServer;
 use GoSuccess\Bunny\Tests\Support\LocalServer;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\TestWith;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -135,6 +137,38 @@ final class CurlHttpClientTest extends TestCase
         self::assertStringContainsString('Status 404', $response->body);
         rewind($sink->resource);
         self::assertSame('', $sink->contents());
+    }
+
+    /**
+     * cURL itself sends a request again if a reused connection drops before the response.
+     */
+    #[TestWith([Method::Post, '{"Domain":"example.com"}'])]
+    #[TestWith([Method::Post, null])]
+    #[TestWith([Method::Patch, '{"Domain":"example.com"}'])]
+    public function testSendsNonIdempotentRequestsOnlyOnce(Method $method, ?string $body): void
+    {
+        $server = new DroppingServer();
+
+        foreach ([true, false] as $index => $persistentConnections) {
+            $client = new CurlHttpClient(persistentConnections: $persistentConnections);
+            $client->send(new Request(Method::Get, $server->baseUri . '/'));
+            $response = $client->send(new Request($method, $server->baseUri . '/', body: $body));
+
+            self::assertSame($index + 1, $this->decode($response)['writes']);
+        }
+    }
+
+    public function testReusesConnectionsForIdempotentRequests(): void
+    {
+        $server = new DroppingServer();
+        $client = new CurlHttpClient(persistentConnections: false);
+        $client->send(new Request(Method::Get, $server->baseUri . '/'));
+
+        $response = $client->send(new Request(Method::Get, $server->baseUri . '/'));
+
+        // The reused connection drops, so cURL repeats the request, which is safe here:
+        // the third request shows that the second one went over the first connection.
+        self::assertSame(3, $this->decode($response)['requests']);
     }
 
     public function testConnectionFailureThrowsTransportException(): void
