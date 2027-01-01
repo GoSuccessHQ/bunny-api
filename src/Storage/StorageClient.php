@@ -329,5 +329,10 @@ final class StorageClient
         if ($size !== null && $read < $size) {
             throw new TransportException("The stream to upload ended early: {$read} of {$size} bytes read.");
         }
+
+        if ($size === null && !feof($contents->resource)) {
+            // E.g. a read timeout.
+            throw new TransportException('The stream to upload stopped delivering data before its end.');
+        }
     }
 }
