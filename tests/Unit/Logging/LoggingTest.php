@@ -66,6 +66,23 @@ final class LoggingTest extends TestCase
         self::assertCount(2, iterator_to_array($log));
     }
 
+    public function testTheRawLegacyLogCanBeCopied(): void
+    {
+        $http = new MockHttpClient(new Response(200, self::LOG));
+        $log = new LoggingClient('secret', httpClient: $http)->logs->legacy(390, new DateTimeImmutable('yesterday'));
+
+        self::assertSame(self::LOG, $log->stream->contents(), 'right after the download');
+
+        iterator_to_array($log);
+        self::assertSame(self::LOG, $log->stream->contents(), 'after an iteration');
+
+        foreach ($log as $_) {
+            break;
+        }
+
+        self::assertSame(self::LOG, $log->stream->contents(), 'after an iteration ended early');
+    }
+
     public function testIterationsOfALegacyLogAreIndependent(): void
     {
         $log = new LegacyLog(Stream::fromString("HIT|200\nMISS|200\n\nSTALE|200\n"));

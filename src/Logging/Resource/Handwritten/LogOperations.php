@@ -54,6 +54,8 @@ trait LogOperations
             sink: $sink,
         );
 
+        rewind($sink->resource);
+
         return new LegacyLog($sink);
     }
 }
