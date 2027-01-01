@@ -23,6 +23,51 @@ final class StreamTest extends TestCase
         self::assertSame(5, new Stream($stream->resource)->size);
     }
 
+    public function testTheSizeCoversDataWrittenAfterwards(): void
+    {
+        $stream = Stream::temporary();
+        fwrite($stream->resource, 'hello');
+
+        self::assertSame(5, $stream->size);
+    }
+
+    public function testTheSizeCountsFromTheInitialPosition(): void
+    {
+        $resource = Stream::fromString('hello world')->resource;
+        fseek($resource, 6);
+        $stream = new Stream($resource);
+        fseek($resource, 0, \SEEK_END);
+
+        // A consumed stream keeps its size, so that sending it again fails instead of sending nothing.
+        self::assertSame(5, $stream->size);
+    }
+
+    public function testTheSizeCoversAStreamRewoundAfterwards(): void
+    {
+        $resource = Stream::fromString('hello')->resource;
+        fseek($resource, 2);
+        $stream = new Stream($resource);
+        rewind($resource);
+
+        self::assertSame(5, $stream->size);
+    }
+
+    public function testKeepsTheLastKnownSizeOnceClosed(): void
+    {
+        $stream = Stream::fromString('hello');
+        fclose($stream->resource);
+
+        self::assertSame(5, $stream->size);
+    }
+
+    public function testKeepsAnExplicitSize(): void
+    {
+        $stream = new Stream(Stream::temporary()->resource, 3);
+        fwrite($stream->resource, 'hello');
+
+        self::assertSame(3, $stream->size);
+    }
+
     public function testKeepsTheSizeOfSocketsUnknown(): void
     {
         $pair = stream_socket_pair(\STREAM_PF_UNIX, \STREAM_SOCK_STREAM, \STREAM_IPPROTO_IP);

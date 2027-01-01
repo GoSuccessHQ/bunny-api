@@ -144,7 +144,8 @@ final class CurlHttpClient implements HttpClient
         if ($body instanceof Stream) {
             $resource = $body->resource;
             // A stream with a size sends exactly that many bytes, e.g. one chunk of a file.
-            $remaining = $body->size;
+            $size = $body->size;
+            $remaining = $size;
             $options[\CURLOPT_UPLOAD] = true;
             $options[\CURLOPT_READFUNCTION] = static function (CurlHandle $_handle, mixed $_input, int $length) use ($resource, &$remaining): string {
                 if ($length < 1 || ($remaining !== null && $remaining < 1)) {
@@ -164,8 +165,8 @@ final class CurlHttpClient implements HttpClient
                 return $chunk;
             };
 
-            if ($body->size !== null) {
-                $options[\CURLOPT_INFILESIZE] = $body->size;
+            if ($size !== null) {
+                $options[\CURLOPT_INFILESIZE] = $size;
             }
 
             return;

@@ -91,6 +91,29 @@ final class CurlHttpClientTest extends TestCase
         self::assertSame((string) \strlen($data), $echo['headers']['content-length']);
     }
 
+    public function testStreamFilledAfterItsCreationIsUploadedCompletely(): void
+    {
+        $stream = Stream::temporary();
+        $this->send(new Request(Method::Get, $this->uri('/download/1000'), sink: $stream));
+        rewind($stream->resource);
+
+        $echo = $this->decode($this->send(new Request(Method::Put, $this->uri('/echo'), body: $stream)));
+
+        self::assertSame(1000, $echo['bodyLength']);
+        self::assertIsArray($echo['headers']);
+        self::assertSame('1000', $echo['headers']['content-length']);
+    }
+
+    public function testSendingAConsumedStreamFails(): void
+    {
+        $stream = Stream::temporary();
+        fwrite($stream->resource, 'not rewound');
+
+        $this->expectException(TransportException::class);
+
+        $this->send(new Request(Method::Put, $this->uri('/echo'), body: $stream));
+    }
+
     public function testStreamBodySendsNoMoreThanItsSize(): void
     {
         $stream = Stream::fromString('abcdefghij');
