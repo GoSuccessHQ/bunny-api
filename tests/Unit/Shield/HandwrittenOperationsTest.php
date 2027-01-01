@@ -6,7 +6,10 @@ namespace GoSuccess\Bunny\Tests\Unit\Shield;
 
 use DateTimeImmutable;
 use DateTimeZone;
+use GoSuccess\Bunny\Exception\NotFoundException;
+use GoSuccess\Bunny\Http\HttpClient;
 use GoSuccess\Bunny\Http\Method;
+use GoSuccess\Bunny\Http\Request;
 use GoSuccess\Bunny\Http\Response;
 use GoSuccess\Bunny\Http\Stream;
 use GoSuccess\Bunny\Shield\Enum\CustomPageType;
@@ -108,7 +111,60 @@ final class HandwrittenOperationsTest extends TestCase
 
         $sink = Stream::fromString('');
         self::assertSame('', $eventLogs->export(42, $from, $to, sink: $sink));
-        self::assertSame($sink, $http->requests[1]->sink);
+        rewind($sink->resource);
+        self::assertSame("time,ip\n", $sink->contents());
+    }
+
+    public function testRaisesErrorsOfAnExportIntoASink(): void
+    {
+        $http = new MockHttpClient(new Response(202, '{"data":null,"error":{"success":false,"message":"Shield Zone not found","errorKey":"not_found_or_unauthorised_access.shieldzone"}}'));
+        $sink = Stream::temporary();
+
+        try {
+            $this->client($http)->eventLogs->export(999, new DateTimeImmutable('-1 hour'), new DateTimeImmutable(), sink: $sink);
+            self::fail('Expected a NotFoundException.');
+        } catch (NotFoundException $e) {
+            self::assertSame('not_found_or_unauthorised_access.shieldzone', $e->errorKey);
+            self::assertSame(0, $sink->size);
+        }
+    }
+
+    public function testExportsThroughATransportThatClosesTheSink(): void
+    {
+        $transport = new class implements HttpClient {
+            public function send(Request $request): Response
+            {
+                if ($request->sink !== null) {
+                    fwrite($request->sink->resource, "time,ip\n");
+                    fclose($request->sink->resource);
+                }
+
+                return new Response(200);
+            }
+        };
+        $sink = Stream::temporary();
+
+        new ShieldClient('key', httpClient: $transport)->eventLogs->export(42, new DateTimeImmutable('-1 hour'), new DateTimeImmutable(), sink: $sink);
+
+        rewind($sink->resource);
+        self::assertSame("time,ip\n", $sink->contents());
+    }
+
+    public function testExportsIntoAWriteOnlyFileFromItsCurrentPosition(): void
+    {
+        // More than the client inspects for an error report.
+        $csv = str_repeat("1,203.0.113.9,\"success\":false\n", 50_000);
+        $file = (string) tempnam(sys_get_temp_dir(), 'bunny');
+        $sink = Stream::fromFile($file, 'wb');
+        fwrite($sink->resource, "header\n");
+
+        try {
+            $this->client(new MockHttpClient(new Response(200, $csv)))->eventLogs->export(42, new DateTimeImmutable('-1 hour'), new DateTimeImmutable(), sink: $sink);
+
+            self::assertStringEqualsFile($file, "header\n{$csv}");
+        } finally {
+            unlink($file);
+        }
     }
 
     public function testReadsThePromotionState(): void

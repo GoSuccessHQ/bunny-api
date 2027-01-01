@@ -15,6 +15,7 @@ use GoSuccess\Bunny\RateLimit\RateLimiter;
 use GoSuccess\Bunny\RateLimit\SystemClock;
 use InvalidArgumentException;
 use JsonException;
+use RuntimeException;
 use SensitiveParameter;
 
 /**
@@ -26,6 +27,9 @@ use SensitiveParameter;
  */
 final class Connection
 {
+    /** Error reports are small; a larger buffered body is not inspected for one. */
+    private const int MAX_REPORT_SIZE = 1024 * 1024;
+
     private const int JSON_ENCODE_FLAGS = \JSON_THROW_ON_ERROR | \JSON_UNESCAPED_SLASHES | \JSON_UNESCAPED_UNICODE | \JSON_PRESERVE_ZERO_FRACTION;
 
     /**
@@ -108,6 +112,9 @@ final class Connection
         ?Stream $sink = null,
     ): Response {
         $isTransfer = $body instanceof Stream || $sink !== null;
+        // Where a success may report an error, the sink must not receive it: the
+        // body is buffered and only passed on once it turned out to be none.
+        [$bufferSink, $buffer] = $sink === null || $this->errorStatus === null ? [null, null] : self::buffer();
         $request = new Request(
             method: $method,
             uri: $this->buildUri($path, $query),
@@ -118,12 +125,12 @@ final class Connection
                 ...$headers,
             ],
             body: $body,
-            sink: $sink,
+            sink: $bufferSink ?? $sink,
             timeout: $isTransfer ? $this->options->transferTimeout : $this->options->timeout,
         );
 
         $bodyStart = $body instanceof Stream ? $body->position() : null;
-        $sinkStart = $sink === null ? null : self::writePosition($sink);
+        $sinkStart = $request->sink === null ? null : self::writePosition($request->sink);
         $attempt = 0;
 
         while (true) {
@@ -144,13 +151,18 @@ final class Connection
             }
 
             if ($response->isSuccessful) {
-                $errorStatus = $this->errorStatus === null ? null : ($this->errorStatus)($response);
+                $report = $buffer === null ? $response : self::withBufferedBody($response, $buffer);
+                $errorStatus = $this->errorStatus === null ? null : ($this->errorStatus)($report);
 
-                if ($errorStatus === null) {
-                    return $response;
+                if ($errorStatus !== null) {
+                    throw ApiException::fromResponse($report, $request, $errorStatus);
                 }
 
-                throw ApiException::fromResponse($response, $request, $errorStatus);
+                if ($buffer !== null && $sink !== null) {
+                    self::copy($buffer, $sink);
+                }
+
+                return $response;
             }
 
             if ($this->isRetryable($response->statusCode, $method) && $attempt < $this->options->maxRetries && $this->rewind($request, $bodyStart, $sinkStart)) {
@@ -213,6 +225,47 @@ final class Connection
         $queryString = Query::build($query);
 
         return $queryString === '' ? $uri : "{$uri}?{$queryString}";
+    }
+
+    /**
+     * A temporary file with separate streams to write and to read it, as an
+     * {@see HttpClient} may close the stream it writes to. The file is removed
+     * once the first one is closed.
+     *
+     * @return array{Stream, Stream}
+     */
+    private static function buffer(): array
+    {
+        $file = tmpfile();
+
+        if ($file === false) {
+            throw new RuntimeException('Unable to open a temporary file.');
+        }
+
+        return [new Stream($file), Stream::fromFile(stream_get_meta_data($file)['uri'] ?? '')];
+    }
+
+    /**
+     * The response with the body it has in the buffer, unless that is too large for an error report.
+     */
+    private static function withBufferedBody(Response $response, Stream $buffer): Response
+    {
+        if ($buffer->size > self::MAX_REPORT_SIZE) {
+            return $response;
+        }
+
+        rewind($buffer->resource);
+
+        return new Response($response->statusCode, $buffer->contents(), $response->headers, $response->reasonPhrase);
+    }
+
+    private static function copy(Stream $buffer, Stream $sink): void
+    {
+        rewind($buffer->resource);
+
+        if (stream_copy_to_stream($buffer->resource, $sink->resource) !== $buffer->size) {
+            throw new TransportException('Unable to write the response to the given stream.');
+        }
     }
 
     /**
