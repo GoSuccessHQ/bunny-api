@@ -203,6 +203,28 @@ final class ConnectionTest extends TestCase
         }
     }
 
+    public function testKeepsTheContentsOfAnAppendedSinkWhenRetrying(): void
+    {
+        $file = (string) tempnam(sys_get_temp_dir(), 'bunny');
+        file_put_contents($file, "existing\n");
+        $sink = Stream::fromFile($file, 'ab');
+        $http = new MockHttpClient(new TransportException('Connection reset'), new Response(503), new Response(200, "new\n"));
+        $attempt = 0;
+        $http->onSend = static function () use ($sink, &$attempt): void {
+            if (++$attempt === 1) {
+                fwrite($sink->resource, 'partial');
+            }
+        };
+
+        try {
+            $this->connection($http)->send(Method::Get, 'file', sink: $sink);
+
+            self::assertSame("existing\nnew\n", file_get_contents($file));
+        } finally {
+            unlink($file);
+        }
+    }
+
     public function testTruncatesTheSinkBeforeRetrying(): void
     {
         $sink = Stream::temporary();
