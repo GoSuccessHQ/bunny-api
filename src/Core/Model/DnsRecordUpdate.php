@@ -9,8 +9,10 @@ namespace GoSuccess\Bunny\Core\Model;
 use GoSuccess\Bunny\Core\Enum\DnsMonitoringType;
 use GoSuccess\Bunny\Core\Enum\DnsRecordType;
 use GoSuccess\Bunny\Core\Enum\DnsSmartRoutingType;
+use GoSuccess\Bunny\Model\Json;
 use GoSuccess\Bunny\Model\RequestModel;
 use GoSuccess\Bunny\Model\Undefined;
+use stdClass;
 
 /** Schema: UpdateDnsRecordModel */
 final readonly class DnsRecordUpdate implements RequestModel
@@ -147,7 +149,7 @@ final readonly class DnsRecordUpdate implements RequestModel
         }
 
         if (!$this->enviromentalVariables instanceof Undefined) {
-            $data['EnviromentalVariables'] = array_map(static fn(DnsRecordEnvironmentVariable $item): array => $item->toArray(), $this->enviromentalVariables);
+            $data['EnviromentalVariables'] = array_map(static fn(DnsRecordEnvironmentVariable $item): array|stdClass => Json::map($item->toArray()), $this->enviromentalVariables);
         }
 
         if (!$this->comment instanceof Undefined) {

@@ -9,9 +9,11 @@ namespace GoSuccess\Bunny\Core\Model;
 use GoSuccess\Bunny\Core\Enum\EdgeRuleActionType;
 use GoSuccess\Bunny\Core\Enum\TriggerMatchingType;
 use GoSuccess\Bunny\Model\Cast;
+use GoSuccess\Bunny\Model\Json;
 use GoSuccess\Bunny\Model\RequestModel;
 use GoSuccess\Bunny\Model\ResponseModel;
 use GoSuccess\Bunny\Model\Undefined;
+use stdClass;
 
 /** Schema: EdgeRuleV2Model */
 final readonly class EdgeRule implements RequestModel, ResponseModel
@@ -148,11 +150,11 @@ final readonly class EdgeRule implements RequestModel, ResponseModel
         }
 
         if (isset($this->provided['Triggers'])) {
-            $data['Triggers'] = array_map(static fn(EdgeRuleTrigger $item): array => $item->toArray(), $this->triggers);
+            $data['Triggers'] = array_map(static fn(EdgeRuleTrigger $item): array|stdClass => Json::map($item->toArray()), $this->triggers);
         }
 
         if (isset($this->provided['ExtraActions'])) {
-            $data['ExtraActions'] = array_map(static fn(EdgeRuleAction $item): array => $item->toArray(), $this->extraActions);
+            $data['ExtraActions'] = array_map(static fn(EdgeRuleAction $item): array|stdClass => Json::map($item->toArray()), $this->extraActions);
         }
 
         if (isset($this->provided['TriggerMatchingType'])) {

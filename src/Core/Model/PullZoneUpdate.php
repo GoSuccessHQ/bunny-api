@@ -20,8 +20,10 @@ use GoSuccess\Bunny\Core\Enum\PullZoneType;
 use GoSuccess\Bunny\Core\Enum\ShieldDDosProtectionType;
 use GoSuccess\Bunny\Core\Enum\StickySessionType;
 use GoSuccess\Bunny\Core\Enum\TlsSecurityLevelType;
+use GoSuccess\Bunny\Model\Json;
 use GoSuccess\Bunny\Model\RequestModel;
 use GoSuccess\Bunny\Model\Undefined;
+use stdClass;
 
 /** Schema: PullZoneSettingsModel */
 final readonly class PullZoneUpdate implements RequestModel
@@ -743,7 +745,7 @@ final readonly class PullZoneUpdate implements RequestModel
         }
 
         if (!$this->optimizerClasses instanceof Undefined) {
-            $data['OptimizerClasses'] = array_map(static fn(OptimizerClassInput $item): array => $item->toArray(), $this->optimizerClasses);
+            $data['OptimizerClasses'] = array_map(static fn(OptimizerClassInput $item): array|stdClass => Json::map($item->toArray()), $this->optimizerClasses);
         }
 
         if (!$this->optimizerForceClasses instanceof Undefined) {
@@ -923,7 +925,7 @@ final readonly class PullZoneUpdate implements RequestModel
         }
 
         if (!$this->bunnyAiImageBlueprints instanceof Undefined) {
-            $data['BunnyAiImageBlueprints'] = array_map(static fn(BunnyAiImageBlueprint $item): array => $item->toArray(), $this->bunnyAiImageBlueprints);
+            $data['BunnyAiImageBlueprints'] = array_map(static fn(BunnyAiImageBlueprint $item): array|stdClass => Json::map($item->toArray()), $this->bunnyAiImageBlueprints);
         }
 
         if (!$this->preloadingScreenEnabled instanceof Undefined) {

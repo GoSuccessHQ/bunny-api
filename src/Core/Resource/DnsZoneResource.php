@@ -19,9 +19,11 @@ use GoSuccess\Bunny\Core\Pagination;
 use GoSuccess\Bunny\Core\Resource\Handwritten\DnsZoneOperations;
 use GoSuccess\Bunny\Http\Method;
 use GoSuccess\Bunny\Model\Cast;
+use GoSuccess\Bunny\Model\Json;
 use GoSuccess\Bunny\Pagination\Page;
 use GoSuccess\Bunny\Pagination\Paginator;
 use GoSuccess\Bunny\Resource\AbstractResource;
+use stdClass;
 
 /** DNS zones: zones, DNSSEC, zone file import/export and statistics. */
 final class DnsZoneResource extends AbstractResource
@@ -109,7 +111,7 @@ final class DnsZoneResource extends AbstractResource
         ];
 
         if ($records !== null) {
-            $body['Records'] = array_map(static fn(DnsRecordCreate $item): array => $item->toArray(), $records);
+            $body['Records'] = array_map(static fn(DnsRecordCreate $item): array|stdClass => Json::map($item->toArray()), $records);
         }
 
         $data = $this->connection->json(Method::Post, 'dnszone', body: $body);

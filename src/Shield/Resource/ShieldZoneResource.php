@@ -143,7 +143,7 @@ final class ShieldZoneResource extends AbstractResource
         ];
 
         if ($shieldZone !== null) {
-            $body['shieldZone'] = $shieldZone->toArray();
+            $body['shieldZone'] = Json::map($shieldZone->toArray());
         }
 
         if ($accessLists !== null) {
@@ -202,7 +202,7 @@ final class ShieldZoneResource extends AbstractResource
         ];
 
         if ($shieldZone !== null) {
-            $body['shieldZone'] = $shieldZone->toArray();
+            $body['shieldZone'] = Json::map($shieldZone->toArray());
         }
 
         $data = $this->connection->json(Method::Patch, 'shield/shield-zone', body: $body);

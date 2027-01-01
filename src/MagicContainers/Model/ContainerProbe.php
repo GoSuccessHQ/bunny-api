@@ -7,6 +7,7 @@ declare(strict_types=1);
 namespace GoSuccess\Bunny\MagicContainers\Model;
 
 use GoSuccess\Bunny\Model\Cast;
+use GoSuccess\Bunny\Model\Json;
 use GoSuccess\Bunny\Model\RequestModel;
 use GoSuccess\Bunny\Model\ResponseModel;
 use GoSuccess\Bunny\Model\Undefined;
@@ -106,15 +107,15 @@ final readonly class ContainerProbe implements RequestModel, ResponseModel
         }
 
         if (isset($this->provided['httpGet'])) {
-            $data['httpGet'] = $this->httpGet->toArray();
+            $data['httpGet'] = Json::map($this->httpGet->toArray());
         }
 
         if (isset($this->provided['tcpSocket'])) {
-            $data['tcpSocket'] = $this->tcpSocket->toArray();
+            $data['tcpSocket'] = Json::map($this->tcpSocket->toArray());
         }
 
         if (isset($this->provided['grpc'])) {
-            $data['grpc'] = $this->grpc->toArray();
+            $data['grpc'] = Json::map($this->grpc->toArray());
         }
 
         return $data;

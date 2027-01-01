@@ -17,6 +17,7 @@ use GoSuccess\Bunny\Shield\Enum\DdosSensitivity;
 use GoSuccess\Bunny\Shield\Enum\ShieldPlanType;
 use GoSuccess\Bunny\Shield\Enum\WafExecutionMode;
 use GoSuccess\Bunny\Shield\Enum\WafPayloadLimitAction;
+use stdClass;
 
 /** Schema: ShieldZoneRequest */
 final readonly class ShieldZoneSettings implements RequestModel, ResponseModel
@@ -271,7 +272,7 @@ final readonly class ShieldZoneSettings implements RequestModel, ResponseModel
         }
 
         if (isset($this->provided['wafEngineConfig'])) {
-            $data['wafEngineConfig'] = array_map(static fn(ZoneWafEngineSetting $item): array => $item->toArray(), $this->wafEngineConfig);
+            $data['wafEngineConfig'] = array_map(static fn(ZoneWafEngineSetting $item): array|stdClass => Json::map($item->toArray()), $this->wafEngineConfig);
         }
 
         if (isset($this->provided['wafRequestBodyLimitAction'])) {

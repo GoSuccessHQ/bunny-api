@@ -15,6 +15,7 @@ use GoSuccess\Bunny\Shield\Enum\WafRuleActionType;
 use GoSuccess\Bunny\Shield\Enum\WafRuleOperatorType;
 use GoSuccess\Bunny\Shield\Enum\WafRuleSeverityType;
 use GoSuccess\Bunny\Shield\Enum\WafRuleTransformationType;
+use stdClass;
 
 /** Schema: CreateCustomWafRuleModel */
 final readonly class CustomRuleConfiguration implements RequestModel, ResponseModel
@@ -166,7 +167,7 @@ final readonly class CustomRuleConfiguration implements RequestModel, ResponseMo
         }
 
         if (isset($this->provided['chainedRuleConditions'])) {
-            $data['chainedRuleConditions'] = array_map(static fn(ChainedRuleCondition $item): array => $item->toArray(), $this->chainedRuleConditions);
+            $data['chainedRuleConditions'] = array_map(static fn(ChainedRuleCondition $item): array|stdClass => Json::map($item->toArray()), $this->chainedRuleConditions);
         }
 
         return $data;

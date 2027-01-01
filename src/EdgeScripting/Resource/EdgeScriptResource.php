@@ -15,6 +15,7 @@ use GoSuccess\Bunny\EdgeScripting\Model\EdgeScriptStatistics;
 use GoSuccess\Bunny\EdgeScripting\Model\SourceCodeIntegration;
 use GoSuccess\Bunny\Http\Method;
 use GoSuccess\Bunny\Model\Cast;
+use GoSuccess\Bunny\Model\Json;
 use GoSuccess\Bunny\Pagination\Page;
 use GoSuccess\Bunny\Pagination\Paginator;
 use GoSuccess\Bunny\Resource\AbstractResource;
@@ -138,7 +139,7 @@ final class EdgeScriptResource extends AbstractResource
         }
 
         if ($integration !== null) {
-            $body['Integration'] = $integration->toArray();
+            $body['Integration'] = Json::map($integration->toArray());
         }
 
         $data = $this->connection->json(Method::Post, 'compute/script', body: $body);

@@ -8,6 +8,7 @@ namespace GoSuccess\Bunny\Shield\Resource;
 
 use GoSuccess\Bunny\Http\Method;
 use GoSuccess\Bunny\Model\Cast;
+use GoSuccess\Bunny\Model\Json;
 use GoSuccess\Bunny\Pagination\Page;
 use GoSuccess\Bunny\Pagination\Paginator;
 use GoSuccess\Bunny\Resource\AbstractResource;
@@ -101,7 +102,7 @@ final class CustomRuleResource extends AbstractResource
         }
 
         if ($ruleConfiguration !== null) {
-            $body['ruleConfiguration'] = $ruleConfiguration->toArray();
+            $body['ruleConfiguration'] = Json::map($ruleConfiguration->toArray());
         }
 
         $data = $this->connection->json(Method::Post, 'shield/waf/custom-rule', body: $body);
@@ -136,7 +137,7 @@ final class CustomRuleResource extends AbstractResource
         }
 
         if ($ruleConfiguration !== null) {
-            $body['ruleConfiguration'] = $ruleConfiguration->toArray();
+            $body['ruleConfiguration'] = Json::map($ruleConfiguration->toArray());
         }
 
         $data = $this->connection->json(Method::Patch, "shield/waf/custom-rule/{$id}", body: $body);
@@ -171,7 +172,7 @@ final class CustomRuleResource extends AbstractResource
         }
 
         if ($ruleConfiguration !== null) {
-            $body['ruleConfiguration'] = $ruleConfiguration->toArray();
+            $body['ruleConfiguration'] = Json::map($ruleConfiguration->toArray());
         }
 
         $data = $this->connection->json(Method::Put, "shield/waf/custom-rule/{$id}", body: $body);

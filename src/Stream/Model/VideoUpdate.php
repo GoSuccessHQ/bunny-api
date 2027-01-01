@@ -6,8 +6,10 @@ declare(strict_types=1);
 
 namespace GoSuccess\Bunny\Stream\Model;
 
+use GoSuccess\Bunny\Model\Json;
 use GoSuccess\Bunny\Model\RequestModel;
 use GoSuccess\Bunny\Model\Undefined;
+use stdClass;
 
 /** Schema: UpdateVideoModel */
 final readonly class VideoUpdate implements RequestModel
@@ -52,15 +54,15 @@ final readonly class VideoUpdate implements RequestModel
         }
 
         if (!$this->chapters instanceof Undefined) {
-            $data['chapters'] = array_map(static fn(Chapter $item): array => $item->toArray(), $this->chapters);
+            $data['chapters'] = array_map(static fn(Chapter $item): array|stdClass => Json::map($item->toArray()), $this->chapters);
         }
 
         if (!$this->moments instanceof Undefined) {
-            $data['moments'] = array_map(static fn(Moment $item): array => $item->toArray(), $this->moments);
+            $data['moments'] = array_map(static fn(Moment $item): array|stdClass => Json::map($item->toArray()), $this->moments);
         }
 
         if (!$this->metaTags instanceof Undefined) {
-            $data['metaTags'] = array_map(static fn(MetaTag $item): array => $item->toArray(), $this->metaTags);
+            $data['metaTags'] = array_map(static fn(MetaTag $item): array|stdClass => Json::map($item->toArray()), $this->metaTags);
         }
 
         return $data;

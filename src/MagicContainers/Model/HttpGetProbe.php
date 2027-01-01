@@ -7,6 +7,7 @@ declare(strict_types=1);
 namespace GoSuccess\Bunny\MagicContainers\Model;
 
 use GoSuccess\Bunny\Model\Cast;
+use GoSuccess\Bunny\Model\Json;
 use GoSuccess\Bunny\Model\RequestModel;
 use GoSuccess\Bunny\Model\ResponseModel;
 use GoSuccess\Bunny\Model\Undefined;
@@ -50,11 +51,11 @@ final readonly class HttpGetProbe implements RequestModel, ResponseModel
         $data = [];
 
         if (isset($this->provided['request'])) {
-            $data['request'] = $this->request->toArray();
+            $data['request'] = Json::map($this->request->toArray());
         }
 
         if (isset($this->provided['response'])) {
-            $data['response'] = $this->response->toArray();
+            $data['response'] = Json::map($this->response->toArray());
         }
 
         return $data;
