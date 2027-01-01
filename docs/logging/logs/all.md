@@ -2,7 +2,7 @@
 
 > CDN Logging API · `GET /v2/pullzones/{pullZoneId}/logs`
 
-Iterate lazily over every item of list(), across all pages.
+Iterate lazily over every item of list(), across all pages. Without $to, the range ends at the time of this call.
 
 The time range must lie within the last 3 days. bunny.net allows 30 requests per 10 seconds and pull zone.
 

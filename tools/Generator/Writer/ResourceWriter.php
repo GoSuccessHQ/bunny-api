@@ -167,10 +167,24 @@ final class ResourceWriter
         }
 
         $summary = "Iterate lazily over every item of {$method->config->name}(), across all pages.";
+        $fixRange = '';
+
+        foreach ($filters as $parameter) {
+            if ($pagination->rangeEnd !== null && $parameter->location === ParameterDefinition::QUERY && $parameter->specName === $pagination->rangeEnd) {
+                $summary .= " Without \${$parameter->phpName}, the range ends at the time of this call.";
+                $fixRange = "        \${$parameter->phpName} ??= new {$file->alias('DateTimeImmutable')}();\n\n";
+            }
+        }
+
+        if ($pagination->rangeEnd !== null && $fixRange === '') {
+            throw new LogicException("{$method->operation->id}: unknown parameter {$pagination->rangeEnd}.");
+        }
+
         $doc = $this->docBlock($method, $allParameters, $file, ["@return {$paginator}<{$itemDoc}>"], $summary);
 
         $all = $doc
             . "    public function {$method->config->all}({$this->signature($allParameters, $file)}): {$paginator}\n    {\n"
+            . $fixRange
             . "        return new {$paginator}(fn(int|string|null \$position): {$page} => \$this->{$method->config->name}(\n"
             . implode('', array_map(static fn(string $argument): string => "            {$argument},\n", $arguments))
             . "        ));\n    }\n";

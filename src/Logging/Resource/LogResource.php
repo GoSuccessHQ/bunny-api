@@ -6,6 +6,7 @@ declare(strict_types=1);
 
 namespace GoSuccess\Bunny\Logging\Resource;
 
+use DateTimeImmutable;
 use DateTimeInterface;
 use GoSuccess\Bunny\Http\Method;
 use GoSuccess\Bunny\Logging\Model\LogEntry;
@@ -94,7 +95,7 @@ final class LogResource extends AbstractResource
     }
 
     /**
-     * Iterate lazily over every item of list(), across all pages.
+     * Iterate lazily over every item of list(), across all pages. Without $to, the range ends at the time of this call.
      *
      * The time range must lie within the last 3 days. bunny.net allows 30 requests per 10 seconds and pull zone.
      *
@@ -137,6 +138,8 @@ final class LogResource extends AbstractResource
         ?string $order = null,
         int $limit = 1000,
     ): Paginator {
+        $to ??= new DateTimeImmutable();
+
         return new Paginator(fn(int|string|null $position): Page => $this->list(
             pullZoneId: $pullZoneId,
             from: $from,

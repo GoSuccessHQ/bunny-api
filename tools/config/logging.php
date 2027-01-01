@@ -33,6 +33,8 @@ return [
             'allSize' => 1000,
             'items' => 'data',
             'factory' => 'Pagination::offset',
+            // New entries would otherwise shift the offsets while iterating.
+            'rangeEnd' => 'to',
         ],
     ],
 

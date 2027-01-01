@@ -28,6 +28,9 @@ final readonly class PaginationConfig
      *                                  as factory(array $data, list $items): Page.
      * @param bool            $withPosition Whether the factory also receives the requested
      *                                  position: factory($data, $items, $position).
+     * @param string|null     $rangeEnd Query parameter with the end of a time range that the API
+     *                                  defaults to now. Iterating over all items sets it once, so
+     *                                  the range does not move between pages.
      */
     public function __construct(
         public string $name,
@@ -40,6 +43,7 @@ final readonly class PaginationConfig
         public string $items,
         public string $factory,
         public bool $withPosition = false,
+        public ?string $rangeEnd = null,
     ) {}
 
     public static function fromArray(string $name, ConfigReader $reader): self
@@ -61,6 +65,7 @@ final readonly class PaginationConfig
             items: $reader->string('items'),
             factory: $reader->string('factory'),
             withPosition: $reader->bool('withPosition'),
+            rangeEnd: $reader->optionalString('rangeEnd'),
         );
 
         $reader->assertNoUnknownKeys();

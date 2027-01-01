@@ -102,6 +102,32 @@ final class LoggingTest extends TestCase
         self::assertSame(['HIT-HIT', 'HIT-MISS', 'HIT-STALE', 'MISS-HIT', 'MISS-MISS', 'MISS-STALE', 'STALE-HIT', 'STALE-MISS', 'STALE-STALE'], $pairs);
     }
 
+    public function testAllKeepsTheTimeRangeAcrossPages(): void
+    {
+        $page = static fn(int $offset, bool $more): Response => new Response(200, '{"data":[{"requestId":"r"}],"pagination":{"offset":' . $offset . ',"limit":1,"returned":1,"hasMore":' . ($more ? 'true' : 'false') . '}}');
+        $http = new MockHttpClient($page(0, true), $page(1, true), $page(2, false), $page(0, false));
+        $logs = new LoggingClient('secret', httpClient: $http)->logs;
+        $before = time();
+
+        iterator_to_array($logs->all(390, limit: 1));
+        $ends = [];
+
+        foreach ($http->requests as $request) {
+            parse_str((string) parse_url($request->uri, \PHP_URL_QUERY), $query);
+            self::assertIsString($query['to'] ?? null);
+            $ends[] = $query['to'];
+        }
+
+        // Left open, the range would move with every page while the offset stays.
+        self::assertCount(3, $ends);
+        self::assertCount(1, array_unique($ends));
+        self::assertEqualsWithDelta($before, strtotime($ends[0]), 5);
+
+        // A given end is kept.
+        iterator_to_array($logs->all(390, to: new DateTimeImmutable('2026-09-18T12:00:00Z')));
+        self::assertStringContainsString('to=2026-09-18T12%3A00%3A00Z', $http->requests[3]->uri);
+    }
+
     public function testOffsetPaginationAdvancesByTheLimit(): void
     {
         $page = Pagination::offset(['pagination' => ['offset' => 200, 'limit' => 100, 'returned' => 3, 'hasMore' => true]], ['a', 'b', 'c']);
