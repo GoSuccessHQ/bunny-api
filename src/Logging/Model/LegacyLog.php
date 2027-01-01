@@ -13,7 +13,8 @@ use IteratorAggregate;
  *
  * The file lives in a temporary stream; its lines are parsed only while you
  * iterate, so large logs use little memory. Iterating again starts over. To
- * keep the raw file, copy {@see $stream}, e.g. with stream_copy_to_stream().
+ * keep the raw file, copy {@see $stream}, e.g. with stream_copy_to_stream();
+ * it is at its beginning after the download and after every iteration.
  *
  * @implements IteratorAggregate<int, LegacyLogEntry>
  */
@@ -33,22 +34,28 @@ final readonly class LegacyLog implements IteratorAggregate
         $position = 0;
         $index = 0;
 
-        while (true) {
-            // Another iteration or a copy of the raw file may have moved the stream.
-            if (ftell($resource) !== $position) {
-                fseek($resource, $position);
+        try {
+            while (true) {
+                // Another iteration or a copy of the raw file may have moved the stream.
+                if (ftell($resource) !== $position) {
+                    fseek($resource, $position);
+                }
+
+                $line = fgets($resource);
+
+                if ($line === false) {
+                    return;
+                }
+
+                $position = (int) ftell($resource);
+
+                if (trim($line) !== '') {
+                    yield $index++ => LegacyLogEntry::fromLine($line);
+                }
             }
-
-            $line = fgets($resource);
-
-            if ($line === false) {
-                return;
-            }
-
-            $position = (int) ftell($resource);
-
-            if (trim($line) !== '') {
-                yield $index++ => LegacyLogEntry::fromLine($line);
+        } finally {
+            if (\is_resource($resource)) {
+                rewind($resource);
             }
         }
     }
