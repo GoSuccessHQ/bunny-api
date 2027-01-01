@@ -16,10 +16,11 @@ final class SystemClock implements Clock
 
     public function sleep(float $seconds): void
     {
-        if ($seconds <= 0.0) {
-            return;
-        }
+        $end = hrtime(true) + $seconds * 1e9;
 
-        usleep((int) ceil($seconds * 1_000_000));
+        // A signal ends usleep() early, so go on until the time is over.
+        while (($remaining = $end - hrtime(true)) > 0) {
+            usleep((int) ceil($remaining / 1000));
+        }
     }
 }
