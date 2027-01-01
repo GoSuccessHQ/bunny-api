@@ -23,9 +23,13 @@ final class Stream
     public readonly mixed $resource;
 
     /**
-     * The number of bytes that will be read from the current position, if known.
+     * The number of bytes to transfer, if known: the size given explicitly, or
+     * what the stream holds from the position it had when it was wrapped, or from
+     * an earlier one it was moved to. Data written to it afterwards counts as well.
      */
-    public readonly ?int $size;
+    public ?int $size {
+        get => $this->explicitSize ?? $this->detectSize();
+    }
 
     /**
      * Whether the stream supports seeking, which is required to rewind it
@@ -34,6 +38,14 @@ final class Stream
     public bool $isSeekable {
         get => stream_get_meta_data($this->resource)['seekable'];
     }
+
+    private readonly ?int $explicitSize;
+
+    /** The position the stream had when it was wrapped; false if it does not track one. */
+    private readonly int|false $start;
+
+    /** Kept for after the stream was closed. */
+    private ?int $detectedSize = null;
 
     /**
      * @param resource $resource An open stream resource.
@@ -51,7 +63,9 @@ final class Stream
         }
 
         $this->resource = $resource;
-        $this->size = $size ?? self::detectSize($resource);
+        $this->explicitSize = $size;
+        $this->start = ftell($resource);
+        $this->detectSize();
     }
 
     /**
@@ -124,20 +138,24 @@ final class Stream
     /**
      * Only regular files (including php://temp and php://memory) report a
      * reliable size; pipes and sockets report 0, which would be wrong.
-     *
-     * @param resource $resource
      */
-    private static function detectSize(mixed $resource): ?int
+    private function detectSize(): ?int
     {
-        $stat = fstat($resource);
-        $position = ftell($resource);
-
-        if ($stat === false || $position === false || ($stat['mode'] & 0o170000) !== 0o100000) {
-            return null;
+        if (!\is_resource($this->resource)) {
+            return $this->detectedSize;
         }
 
-        $size = $stat['size'] - $position;
+        $stat = fstat($this->resource);
+        $position = ftell($this->resource);
 
-        return $size >= 0 ? $size : null;
+        if ($stat === false || $position === false || $this->start === false || ($stat['mode'] & 0o170000) !== 0o100000) {
+            return $this->detectedSize = null;
+        }
+
+        // Not from the current position alone: a stream that was already read must
+        // fail when it is sent again, not count as empty.
+        $size = $stat['size'] - min($this->start, $position);
+
+        return $this->detectedSize = $size >= 0 ? $size : null;
     }
 }
