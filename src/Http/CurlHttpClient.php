@@ -12,9 +12,10 @@ use GoSuccess\Bunny\Exception\TransportException;
  *
  * Has no Composer dependencies; only requires `ext-curl`. One instance reuses a
  * single cURL handle, so connections stay alive across requests, and it can be
- * shared by all API clients. On PHP 8.5+ it additionally shares DNS, connection
- * and TLS session caches across requests of the same worker process through a
- * persistent share handle.
+ * shared by all API clients. Only requests that must not be repeated (POST and
+ * PATCH) open a connection of their own. On PHP 8.5+ it additionally shares DNS,
+ * connection and TLS session caches across requests of the same worker process
+ * through a persistent share handle.
  */
 final class CurlHttpClient implements HttpClient
 {
@@ -94,6 +95,12 @@ final class CurlHttpClient implements HttpClient
         if ($request->method === Method::Head) {
             // Otherwise cURL waits for a body that never comes.
             $options[\CURLOPT_NOBODY] = true;
+        }
+
+        if (!$request->method->isIdempotent()) {
+            // cURL sends a request again by itself if a reused connection drops
+            // before the response, although the server may have processed it.
+            $options[\CURLOPT_FRESH_CONNECT] = true;
         }
 
         $timeout = $request->timeout ?? $this->timeout;

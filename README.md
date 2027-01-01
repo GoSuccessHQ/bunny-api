@@ -678,7 +678,9 @@ $bunny = new Bunny('your-account-api-key', httpClient: new GuzzleTransport());
 ```
 
 The built-in cURL transport keeps connections alive and, on PHP 8.5, shares DNS,
-connection and TLS session caches across requests of a PHP worker.
+connection and TLS session caches across requests of a PHP worker. `POST` and
+`PATCH` requests open a new connection each, because cURL would otherwise send
+them again on its own if a reused connection drops.
 
 ## Documentation and examples
 
